@@ -1,12 +1,12 @@
 /**
  * @file Los pedidos al ESP32 o a su emulador: telemetría, objetivo y Detener.
  *
- * De la página del grupo J5 (2025) vienen pedir /data cada 100 ms y pasarle el JSON a quien dibuja,
+ * De la página del grupo J5 vienen pedir /data cada 100 ms y pasarle el JSON a quien dibuja,
  * y tener escrita la dirección del ESP32.
  */
 
 /**
- * Pide la telemetría cada `ms` milisegundos, sin mandar un pedido nuevo mientras el anterior
+ * Pide la telemetría cada ms, sin mandar un pedido nuevo mientras el anterior
  * no terminó.
  *
  * @param {number} ms - Período en milisegundos.
@@ -17,6 +17,7 @@
 function pedirDatosCada(ms, alLlegar, alCambiarConexion) {
   let pidiendo = false;
   let fallosConsecutivos = 0;
+  /** Un pedido de /data; recién después de tres fallos seguidos avisa que no hay conexión. */
   async function pedirDatos() {
     if (pidiendo) return;
     pidiendo = true;
@@ -41,10 +42,10 @@ function pedirDatosCada(ms, alLlegar, alCambiarConexion) {
   return pedirDatos;
 }
 
-// Para abajo es implementado por el grupo J1.
+// A partir de aca es implementado por J1.
 
 /** La dirección del ESP32: la IP que muestra el monitor serie cuando arranca la placa. */
-const ESP32 = "http://192.168.0.167";
+const ESP32 = "http://192.168.0.20";
 
 /**
  * A quién le pide la página: a `?servidor=http://IP` si la dirección lo tiene y, si no, al ESP32.

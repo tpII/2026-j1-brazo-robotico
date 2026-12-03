@@ -2,6 +2,7 @@
 
 Desde el home del firmware y sin usar la muñeca ni la pinza con las que se generó cada objetivo. Como en el
 informe, sin revisar choques (los choques se prueban en tests/test_busqueda.py).
+Implementación J1.
 """
 import math
 
@@ -18,7 +19,16 @@ EJEMPLO = np.array([3.0, -3.0, 0.0])   # sobre el piso, cerca de la base: con la
 
 
 def _en_tope(angulo, lo, hi):
-    """Si un ángulo quedó en uno de sus topes."""
+    """Si un ángulo quedó en uno de sus topes.
+
+    Args:
+        angulo: el ángulo en grados.
+        lo: tope mínimo en grados.
+        hi: tope máximo en grados.
+
+    Returns:
+        True si está a menos de 1e-6 grados de alguno de los dos.
+    """
     return abs(angulo - lo) < 1e-6 or abs(angulo - hi) < 1e-6
 
 

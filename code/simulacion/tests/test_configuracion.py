@@ -4,12 +4,14 @@ Los pulsos y las tablas de calibración son los que se midieron en los servos MG
 mismos de configuracion.c, aunque estos tests no leen los archivos del firmware. Las medidas del brazo
 salen de los STL de las piezas y de la hoja de datos del MG90S, y las esferas van a lo largo del eje.
 Los valores que aparecen en docs/investigaciones/implementacion-fabrik.typ se comparan además con el .typ.
+Implementación J1.
 """
 import re
 import unittest
 
 import numpy as np
 
+import cinematica
 import configuracion as cfg
 import servos
 from experimentos import CARPETA_SIM
@@ -62,7 +64,7 @@ class TestConfiguracion(unittest.TestCase):
         """Los pulsos y las tablas de calibración medidos en los MG90S, con el brazo en L a 1500 us."""
         self.assertEqual(cfg.SERVO_MIN_US, (550, 550, 550, 550, 450))
         self.assertEqual(cfg.SERVO_MAX_US, (2450, 2450, 2500, 2450, 2400))
-        self.assertEqual(cfg.SERVO_HOME_US, (550, 2006, 1199, 1550, 450))
+        self.assertEqual(cfg.SERVO_HOME_US, (1647, 2006, 1199, 1655, 450))
         pulsos = [[550, 1000, 1500, 2050, 2450], [550, 1000, 1500, 1950, 2450], [550, 950, 1500, 2050, 2500],
                   [550, 1050, 1500, 2000, 2450], [450, 900, 1500, 2000, 2400]]
         self.assertEqual([[us for us, _ in lut] for lut in cfg.LUT_POR_SERVO], pulsos)
@@ -76,24 +78,33 @@ class TestConfiguracion(unittest.TestCase):
             self.assertEqual((cfg.SERVO_MIN_US[i], cfg.SERVO_MAX_US[i]), (lut[0][0], lut[-1][0]), i)
 
     def test_conversion_por_servo(self):
-        """Cada servo usa la conversión de signos que tenía el firmware del grupo J5."""
-        self.assertEqual(cfg.SIGNO_MODELO, (-1, 1, -1, 1, 1))
-        self.assertEqual(cfg.DESVIO_MODELO, (0.0, 0.0, 0.0, -90.0, 0.0))
+        """Los signos y desvíos de cada servo, medidos en el brazo."""
+        self.assertEqual(cfg.SIGNO_MODELO, (1, 1, -1, -1, 1))
+        self.assertEqual(cfg.DESVIO_MODELO, (-192.0, -11.0, -8.0, 108.0, 4.0))
 
     def test_parametros_de_los_informes(self):
-        """Las tolerancias, la búsqueda y los límites de velocidad son los de los informes y el diseño."""
+        """Las tolerancias y la búsqueda son las de los informes, y los límites de velocidad, los del firmware."""
         self.assertEqual((cfg.EPSILON, cfg.ETA, cfg.K_MAX), (0.5, 1e-4, 20))
         self.assertEqual((cfg.PASO_BUSQUEDA, cfg.MUNECA_NEUTRA, cfg.PINZA_NEUTRA), (10.0, 0.0, 90.0))
-        self.assertEqual((cfg.DT, cfg.VEL_MAX_ARTICULACION, cfg.VEL_MAX_PUNTO, cfg.T_RAMPA), (0.02, 60.0, 10.0, 0.3))
+        self.assertEqual((cfg.DT, cfg.VEL_MAX_ARTICULACION, cfg.VEL_MAX_PUNTO, cfg.T_RAMPA), (0.02, 120.0, 20.0, 0.3))
 
 
 class TestValoresDelInforme(unittest.TestCase):
     """configuracion.py frente a los valores escritos en implementacion-fabrik.typ."""
     @classmethod
     def setUpClass(cls):
+        """Lee el .typ una sola vez para todos los tests."""
         cls.typ = TYP.read_text(encoding="utf-8")
 
     def _buscar(self, patron):
+        """Busca un patrón en el .typ y hace fallar el test si no está.
+
+        Args:
+            patron: la expresión regular.
+
+        Returns:
+            El re.Match.
+        """
         m = re.search(patron, self.typ, flags=re.S)
         self.assertIsNotNone(m, f"no se encontró en el .typ: {patron}")
         return m
@@ -110,26 +121,23 @@ class TestValoresDelInforme(unittest.TestCase):
     def test_limites_y_conversion(self):
         """Cada fila de la tabla de límites: pulsos, rango del servo, conversión y rango del modelo."""
         filas = re.findall(r"\[\w+ \((\d)\)\], \[(\d+) a (\d+) µs\], \[\$(\d+)\$ a \$(\d+)°\$\], "
-                           r"\[\$theta_\d = (-?)s_\d(?: - (\d+)°)?\$\], \[\$(-?\d+)°\$ a \$(-?\d+)°\$\]", self.typ)
+                           r"\[\$theta_\d = (-?)s_\d(?: ([-+]) (\d+)°)?\$\], \[\$(-?\d+)°\$ a \$(-?\d+)°\$\]", self.typ)
         self.assertEqual([int(f[0]) for f in filas], [0, 1, 2, 3, 4])
-        for i, minimo, maximo, s_min, s_max, signo, desvio, m_min, m_max in filas:
+        for i, minimo, maximo, s_min, s_max, signo, signo_desvio, desvio, m_min, m_max in filas:
             i = int(i)
             self.assertEqual((cfg.SERVO_MIN_US[i], cfg.SERVO_MAX_US[i]), (int(minimo), int(maximo)), i)
             self.assertEqual(servos.rango_servo(i), (float(s_min), float(s_max)), i)
             self.assertEqual(cfg.SIGNO_MODELO[i], -1 if signo else 1, i)
-            self.assertEqual(cfg.DESVIO_MODELO[i], -float(desvio) if desvio else 0.0, i)
+            self.assertEqual(cfg.DESVIO_MODELO[i], float(signo_desvio + desvio) if desvio else 0.0, i)
             self.assertEqual(servos.rango_modelo(i), (float(m_min), float(m_max)), i)
 
     def test_medidas_del_brazo(self):
-        """La altura del hombro, el brazo, el antebrazo, su desvío hacia un costado y la punta de la pinza."""
-        m = self._buscar(r"El eje del hombro está a ([\d.]+) cm de la mesa, el brazo mide ([\d.]+) cm.*?: "
-                         r"([\d.]+) cm hasta el horn de la muñeca y ([\d.]+) cm más.*?"
-                         r"La punta de la pinza está a ([\d.]+) cm")
-        hombro, brazo, antebrazo, muneca, punta = (float(v) for v in m.groups())
-        desvio = float(self._buscar(r"hay [\d.]+ cm a lo largo del antebrazo y ([\d.]+) cm hacia un costado").group(1))
-        s = [salto.tolist() for salto in cfg.SALTO_ESLABONES]
-        self.assertEqual((s[0][2], s[1][0], s[2][0], s[2][2], -s[3][2], -s[4][1]),
-                         (hombro, brazo, antebrazo, desvio, muneca, punta))
+        """La tabla de la pose cero: las posiciones de p0 a p5 salen de las medidas del brazo."""
+        filas = re.findall(r"\[\$bold\(p\)_(\d)\$\], \[[^\]]+\], \[\$\(([-\d., ]+)\)\$\]", self.typ)
+        self.assertEqual([int(i) for i, _ in filas], [0, 1, 2, 3, 4, 5])
+        puntos = cinematica.cinematica_directa((0, 0, 0, 0, 0)).puntos
+        for i, texto in filas:
+            np.testing.assert_allclose([float(v) for v in texto.split(",")], puntos[int(i)], atol=0.005, err_msg=i)
 
     def test_criterios_de_corte(self):
         """epsilon, eta y k_max de la tabla de criterios de corte."""

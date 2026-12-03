@@ -1,4 +1,7 @@
-"""fabrik_v0.py: FABRIK 3D con rótulas libres, el modelo general aplicado directo."""
+"""fabrik_v0.py: FABRIK 3D con rótulas libres, el modelo general aplicado directo.
+
+Implementación J1.
+"""
 import unittest
 
 import numpy as np

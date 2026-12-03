@@ -1,5 +1,6 @@
-/*
- * Choques entre eslabones y contra la mesa, con las esferas de configuracion.c.
+/**
+ * @file
+ * @brief Choques entre eslabones y contra la mesa, con las esferas de configuracion.c.
  *
  * - Se revisan los pares i < j con MATRIZ_COLISIONES[i][j] = 1: hay choque si la distancia entre
  *   dos centros es <= 2r + TOL_COLISION.
@@ -16,8 +17,15 @@
 #include <math.h>
 #include <string.h> // Para memcpy
 
+/**
+ * @brief Si la esfera ya está en la lista.
+ *
+ * @param lista Las esferas.
+ * @param n Cuántas hay.
+ * @param indice La esfera que se busca.
+ * @return true si está.
+ */
 static bool contiene(const IndiceEsfera *lista, int n, IndiceEsfera indice) {
-    /* Si la esfera ya está en la lista. */
     for (int k = 0; k < n; k++) {
         if (lista[k].eslabon == indice.eslabon && lista[k].esfera == indice.esfera) {
             return true;
@@ -26,30 +34,47 @@ static bool contiene(const IndiceEsfera *lista, int n, IndiceEsfera indice) {
     return false;
 }
 
+/**
+ * @brief Agrega una esfera a las que chocan, si no estaba.
+ *
+ * @param choque La Colision que se está armando.
+ * @param eslabon El eslabón de la esfera.
+ * @param esfera Su número dentro del eslabón.
+ */
 static void marcar(Colision *choque, int eslabon, int esfera) {
-    /* Agrega una esfera a las que chocan, si no estaba. */
     IndiceEsfera indice = {eslabon, esfera};
     if (!contiene(choque->esferas, choque->n_esferas, indice)) {
         choque->esferas[choque->n_esferas++] = indice;
     }
 }
 
+/**
+ * @brief Agrega un par de eslabones a los que chocan.
+ *
+ * @param choque La Colision que se está armando.
+ * @param i Un eslabón.
+ * @param j El otro eslabón.
+ */
 static void agregar_par(Colision *choque, int i, int j) {
-    /* Agrega un par de eslabones a los que chocan. */
     choque->pares[choque->n_pares][0] = i;
     choque->pares[choque->n_pares][1] = j;
     choque->n_pares++;
 }
 
+/**
+ * @brief Agrega una esfera a las que tocan la mesa y a las que chocan.
+ *
+ * @param choque La Colision que se está armando.
+ * @param eslabon El eslabón de la esfera.
+ * @param esfera Su número dentro del eslabón.
+ */
 static void tocar_la_mesa(Colision *choque, int eslabon, int esfera) {
-    /* Agrega una esfera a las que tocan la mesa y a las que chocan. */
     IndiceEsfera indice = {eslabon, esfera};
     choque->piso[choque->n_piso++] = indice;
     marcar(choque, eslabon, esfera);
 }
 
 Colision detectar_colisiones(const double pose[5]) {
-    /* Revisa los choques de una pose. */
     Geometria g;
     cinematica_directa(pose, true, &g);
     Colision choque = {.hay_choque = false, .n_pares = 0, .n_esferas = 0, .n_piso = 0};

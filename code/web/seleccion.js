@@ -2,10 +2,7 @@
  * @file Elegir el objetivo con dos clics sobre la vista 3D.
  *
  * El primer clic sobre el piso fija x e y y levanta una línea vertical en ese punto. El segundo
- * clic fija la altura z: el rayo del clic se corta con un plano vertical que pasa por la línea y
- * mira hacia la cámara. Escape cancela. Arrastrar sigue girando la vista, porque solo cuenta como
- * clic si el puntero casi no se movió.
- * Implementación J1.
+ * clic fija la altura z. Escape cancela. Arrastrar gira la vista.
  */
 
 /** Altura de la línea vertical (cm): un poco más que el alcance del brazo. */
@@ -14,6 +11,7 @@ const ALTURA_MAXIMA = 25;
 /** Cuánto puede moverse el puntero (px) entre apretar y soltar para que cuente como clic. */
 const TOLERANCIA_CLIC = 5;
 
+/** Color de las guías de la selección: el anillo, la línea vertical y el punto de la altura. */
 const COLOR_GUIA = 0xffc04d;
 
 /**

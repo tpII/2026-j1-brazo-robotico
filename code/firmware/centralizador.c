@@ -1,5 +1,6 @@
-/*
- * Módulo central de lógica.
+/**
+ * @file
+ * @brief Módulo central de lógica.
  *
  * Guarda el estado del brazo, atiende los pedidos de objetivo, avanza un paso del movimiento cada
  * vez que se lo llama (cada 20 ms) y arma la telemetría que lee la página del gemelo digital.
@@ -24,15 +25,23 @@
 #include <stdlib.h> // Para free
 #include <string.h> // Para memcpy y strcmp
 
-// Un JSON que se va escribiendo en un texto de tamaño fijo.
+/** @brief Un JSON que se va escribiendo en un texto de tamaño fijo. */
 typedef struct {
     char *texto;
-    size_t largo;  // el tamaño de texto
-    size_t usado;  // lo escrito hasta ahora, o lo que haría falta si no entra
+    size_t largo;  ///< el tamaño de texto
+    size_t usado;  ///< lo escrito hasta ahora, o lo que haría falta si no entra
 } Json;
 
+/**
+ * @brief Agrega texto al JSON, como printf.
+ *
+ * Si no entra, no escribe afuera del texto, pero suma a usado lo que habría hecho falta.
+ *
+ * @param j El Json.
+ * @param formato El formato, como en printf.
+ * @param ... Los valores del formato.
+ */
 static void escribir(Json *j, const char *formato, ...) {
-    /* Agrega texto al JSON, como printf. */
     va_list argumentos;
     va_start(argumentos, formato);
     size_t libre = j->usado < j->largo ? j->largo - j->usado : 0;
@@ -43,8 +52,13 @@ static void escribir(Json *j, const char *formato, ...) {
     }
 }
 
+/**
+ * @brief Agrega un número, o null si no es finito: NAN hace de None.
+ *
+ * @param j El Json.
+ * @param valor El número.
+ */
 static void numero(Json *j, double valor) {
-    /* Un número, o null si no es finito: NAN hace de None. */
     if (isfinite(valor)) {
         escribir(j, "%.10g", valor);
     } else {
@@ -52,8 +66,14 @@ static void numero(Json *j, double valor) {
     }
 }
 
+/**
+ * @brief Agrega una lista de números.
+ *
+ * @param j El Json.
+ * @param valores Los números.
+ * @param n Cuántos son.
+ */
 static void numeros(Json *j, const double *valores, int n) {
-    /* Una lista de números. */
     escribir(j, "[");
     for (int k = 0; k < n; k++) {
         if (k > 0) {
@@ -64,8 +84,13 @@ static void numeros(Json *j, const double *valores, int n) {
     escribir(j, "]");
 }
 
+/**
+ * @brief Agrega los puntos p0 a p5.
+ *
+ * @param j El Json.
+ * @param g La Geometria de la pose.
+ */
 static void lista_puntos(Json *j, const Geometria *g) {
-    /* Los puntos p0 a p5. */
     escribir(j, "[");
     for (int k = 0; k < 6; k++) {
         if (k > 0) {
@@ -76,8 +101,13 @@ static void lista_puntos(Json *j, const Geometria *g) {
     escribir(j, "]");
 }
 
+/**
+ * @brief Agrega los marcos de los cinco eslabones, de tres filas de cuatro números.
+ *
+ * @param j El Json.
+ * @param g La Geometria de la pose.
+ */
 static void lista_marcos(Json *j, const Geometria *g) {
-    /* Los marcos de los cinco eslabones, de tres filas de cuatro números. */
     escribir(j, "[");
     for (int i = 0; i < 5; i++) {
         escribir(j, i > 0 ? ", [" : "[");
@@ -92,8 +122,13 @@ static void lista_marcos(Json *j, const Geometria *g) {
     escribir(j, "]");
 }
 
+/**
+ * @brief Agrega los centros de las esferas, una lista por eslabón.
+ *
+ * @param j El Json.
+ * @param g La Geometria de la pose.
+ */
 static void lista_esferas(Json *j, const Geometria *g) {
-    /* Los centros de las esferas, una lista por eslabón. */
     escribir(j, "[");
     for (int i = 0; i < 5; i++) {
         escribir(j, i > 0 ? ", [" : "[");
@@ -108,8 +143,14 @@ static void lista_esferas(Json *j, const Geometria *g) {
     escribir(j, "]");
 }
 
+/**
+ * @brief Agrega las coordenadas de las esferas que chocan; sin choque, ninguna.
+ *
+ * @param j El Json.
+ * @param g La Geometria de la pose.
+ * @param choque La Colision de la pose, o NULL.
+ */
 static void centros(Json *j, const Geometria *g, const Colision *choque) {
-    /* Las coordenadas de las esferas que chocan; sin choque, ninguna. */
     escribir(j, "[");
     for (int k = 0; choque != NULL && k < choque->n_esferas; k++) {
         if (k > 0) {
@@ -120,8 +161,13 @@ static void centros(Json *j, const Geometria *g, const Colision *choque) {
     escribir(j, "]");
 }
 
+/**
+ * @brief Agrega las esferas que chocan, como pares [eslabón, esfera]; sin choque, ninguna.
+ *
+ * @param j El Json.
+ * @param choque La Colision de la pose, o NULL.
+ */
 static void indices(Json *j, const Colision *choque) {
-    /* Las esferas que chocan, como pares [eslabón, esfera]; sin choque, ninguna. */
     escribir(j, "[");
     for (int k = 0; choque != NULL && k < choque->n_esferas; k++) {
         escribir(j, "%s[%d, %d]", k > 0 ? ", " : "", choque->esferas[k].eslabon, choque->esferas[k].esfera);
@@ -129,8 +175,15 @@ static void indices(Json *j, const Colision *choque) {
     escribir(j, "]");
 }
 
+/**
+ * @brief Agrega lo que la página necesita para dibujar una pose, sin las llaves, para poder agregarle
+ *     claves.
+ *
+ * @param j El Json.
+ * @param pose Los cinco ángulos del modelo, en grados.
+ * @param choque La Colision de la pose, para marcar las esferas que chocan, o NULL.
+ */
 static void dibujo(Json *j, const double pose[5], const Colision *choque) {
-    /* Lo que la página necesita para dibujar una pose, sin las llaves, para poder agregarle claves. */
     Geometria g;
     cinematica_directa(pose, true, &g);
     escribir(j, "\"angles\": ");
@@ -147,12 +200,19 @@ static void dibujo(Json *j, const double pose[5], const Colision *choque) {
     indices(j, choque);
 }
 
-// La cadena estirada de «fuera de alcance» no tiene en cuenta los límites, así que se marcan los
-// ángulos que salen del rango. En «bloqueado por límites», FABRIK ya recortó el hombro y el codo en
-// cada paso: el que quedó en un tope es el que no deja llegar. Una pose que choca respeta los
-// rangos y no marca ninguno.
+/**
+ * @brief Agrega, para cada servo, si el ángulo que hacía falta para llegar queda fuera de su rango.
+ *
+ * La cadena estirada de «fuera de alcance» no tiene en cuenta los límites, así que se marcan los
+ * ángulos que salen del rango. En «bloqueado por límites», FABRIK ya recortó el hombro y el codo en
+ * cada paso: el que quedó en un tope es el que no deja llegar. Una pose que choca respeta los
+ * rangos y no marca ninguno.
+ *
+ * @param j El Json.
+ * @param estado El resultado de la búsqueda.
+ * @param pose Los cinco ángulos de la silueta, en grados del modelo.
+ */
 static void servos_fuera_de_rango(Json *j, const char *estado, const double pose[5]) {
-    /* Para cada servo, si el ángulo que hacía falta para llegar queda fuera de su rango. */
     escribir(j, "[");
     for (int i = 0; i < 5; i++) {
         double rango[2];
@@ -168,8 +228,13 @@ static void servos_fuera_de_rango(Json *j, const char *estado, const double pose
     escribir(j, "]");
 }
 
+/**
+ * @brief Agrega los contadores de la última búsqueda para la página, o null si todavía no hubo búsqueda.
+ *
+ * @param j El Json.
+ * @param c El Centralizador.
+ */
 static void metricas(Json *j, const Centralizador *c) {
-    /* Los contadores de la última búsqueda para la página, o null. */
     if (!c->hay_resultado) {
         escribir(j, "null");
         return;
@@ -182,13 +247,17 @@ static void metricas(Json *j, const Centralizador *c) {
     escribir(j, "}");
 }
 
+/**
+ * @brief El error de la última búsqueda en cm.
+ *
+ * @param c El Centralizador.
+ * @return El error, o NAN si no lo hay.
+ */
 static double error_cm(const Centralizador *c) {
-    /* El error de la última búsqueda en cm, o NAN. */
     return c->hay_resultado ? c->resultado.error : NAN;
 }
 
 void iniciar(Centralizador *c) {
-    /* El brazo en el home del firmware, como setup(). */
     home_modelo(c->angulos);
     memcpy(c->pulsos, SERVO_HOME_US, sizeof(c->pulsos));
     c->estado = "quieto";
@@ -198,7 +267,6 @@ void iniciar(Centralizador *c) {
 }
 
 const char *pedir_objetivo(Centralizador *c, double x, double y, double z, char *respuesta, size_t largo) {
-    /* Busca una pose para el objetivo y, si llega, empieza a moverse. */
     if (!isfinite(x) || !isfinite(y) || !isfinite(z)) {
         return "Los valores de x, y y z tienen que ser números.";
     }
@@ -230,7 +298,6 @@ const char *pedir_objetivo(Centralizador *c, double x, double y, double z, char 
 }
 
 void avanzar(Centralizador *c) {
-    /* Un paso del movimiento. Antes de aplicarlo revisa que no choque. */
     if (strcmp(c->estado, "moviendo") != 0) {
         return;
     }
@@ -254,14 +321,12 @@ void avanzar(Centralizador *c) {
 }
 
 void detener(Centralizador *c) {
-    /* Frena el brazo en el paso en que está. */
     if (strcmp(c->estado, "moviendo") == 0) {
         c->estado = "detenido";
     }
 }
 
 const char *pedir_home(Centralizador *c, char *respuesta, size_t largo) {
-    /* Planifica el movimiento hacia la posición original (Home) y lo empieza si ningún paso choca. */
     Json j = {respuesta, largo, 0};
     if (strcmp(c->estado, "moviendo") == 0) {
         escribir(&j, "{\"resultado\": \"ocupado\"}");
@@ -307,7 +372,6 @@ const char *pedir_home(Centralizador *c, char *respuesta, size_t largo) {
 }
 
 size_t telemetria(const Centralizador *c, char *json, size_t largo) {
-    /* El JSON de /data, con las claves de J5 y las nuevas. */
     Json j = {json, largo, 0};
     Geometria g;
     cinematica_directa(c->angulos, true, &g);

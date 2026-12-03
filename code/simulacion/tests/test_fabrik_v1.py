@@ -1,4 +1,7 @@
-"""fabrik_v1.py: plano sin límites y chequeo al final."""
+"""fabrik_v1.py: plano sin límites y chequeo al final.
+
+Implementación J1.
+"""
 import unittest
 
 import numpy as np

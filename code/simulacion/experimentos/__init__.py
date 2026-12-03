@@ -1,8 +1,9 @@
-"""Experimentos realizados para el informe.
+"""Los experimentos de los informes, y lo que comparten: guardar la salida y los objetivos de las mediciones.
 
 Cada experimento tiene calcular(), que devuelve los valores (lo usan los tests),
 y main(), que los imprime y los guarda en resultados/<nombre>.txt.
 Se corren desde code/simulacion/ con: python -m experimentos.<nombre>
+Implementación J1.
 """
 from pathlib import Path
 

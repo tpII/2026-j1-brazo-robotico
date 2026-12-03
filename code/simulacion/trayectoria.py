@@ -6,7 +6,8 @@ articulaciones arrancan y terminan juntas. La duración es la menor que cumple:
 - ningún punto del brazo (p1 a p5 y los centros de las esferas) va más rápido que VEL_MAX_PUNTO (cm/s);
 - el movimiento arranca y frena con rampas de T_RAMPA segundos.
 Se toma un paso cada DT, y después se verifica paso por paso que ninguno pase los límites.
-En C va a trayectoria.c. Implementación J1.
+En C es trayectoria.c.
+Implementación J1.
 """
 import math
 from dataclasses import dataclass
@@ -63,14 +64,31 @@ def _fraccion(t, duracion):
 
 
 def _pasos(a, b, cantidad):
-    """Los pasos de a a b, uno cada DT."""
+    """Los pasos de a a b, uno cada DT, con las rampas de _fraccion.
+
+    Args:
+        a: la pose de partida, como arreglo.
+        b: la pose de llegada, como arreglo.
+        cantidad: cuántos pasos tiene el movimiento.
+
+    Returns:
+        La lista de poses, sin la de partida; la última es b.
+    """
     duracion = cantidad * cfg.DT
     pasos = [tuple(float(v) for v in a + _fraccion(k * cfg.DT, duracion) * (b - a)) for k in range(1, cantidad)]
     return pasos + [tuple(float(v) for v in b)]
 
 
 def _respeta_limites(a, pasos):
-    """Si ningún paso gira una articulación ni mueve un punto más de lo permitido en DT."""
+    """Si ningún paso gira una articulación ni mueve un punto más de lo permitido en DT.
+
+    Args:
+        a: la pose de partida.
+        pasos: las poses del camino, sin la de partida.
+
+    Returns:
+        True si todos los pasos respetan VEL_MAX_ARTICULACION y VEL_MAX_PUNTO.
+    """
     max_angulo = cfg.VEL_MAX_ARTICULACION * cfg.DT + 1e-9
     max_punto = cfg.VEL_MAX_PUNTO * cfg.DT + 1e-9
     anterior, puntos_anteriores = np.asarray(a), puntos_vigilados(a)

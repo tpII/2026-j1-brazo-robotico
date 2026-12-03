@@ -6,6 +6,7 @@ Con poses al azar dentro de los rangos del firmware se mide:
   chocarían en todas las poses;
 - en los pares que se revisan, en cuántas poses chocan.
 El choque del brazo con el antebrazo, que sus esferas no pueden ver, lo cubre el tope del codo.
+Implementación J1.
 """
 import numpy as np
 
@@ -18,7 +19,15 @@ SIN_REVISAR = ((0, 1), (1, 2), (2, 3), (3, 4), (2, 4))
 
 
 def _choca(esferas_a, esferas_b):
-    """Choque entre dos eslabones revisando todas sus esferas."""
+    """Choque entre dos eslabones revisando todas sus esferas.
+
+    Args:
+        esferas_a: los centros globales de las esferas de un eslabón, arreglo (n, 3).
+        esferas_b: los del otro eslabón.
+
+    Returns:
+        True si algún par de esferas está a 2r + TOL_COLISION o menos.
+    """
     limite = 2 * cfg.RADIO_ESFERA + cfg.TOL_COLISION
     return any(np.linalg.norm(a - b) <= limite for a in esferas_a for b in esferas_b)
 

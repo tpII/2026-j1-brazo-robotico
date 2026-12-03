@@ -46,7 +46,7 @@ Se escribe «x, y, z» en el cuadro y se aprieta «Mover», o se hacen dos clics
 
 - *Error:* cuánto le falta a la punta de la pinza para llegar al objetivo. Se acepta hasta 0.5 cm.
 - *Iteraciones:* las de FABRIK en la pose elegida (20 como máximo) y, entre paréntesis, las de todo lo que probó la búsqueda.
-- *Posiciones:* cuántas combinaciones de muñeca y pinza probó la búsqueda, de 361 posibles.
+- *Posiciones:* cuántas combinaciones de muñeca y pinza probó la búsqueda, de 324 posibles.
 - *Cálculo:* cuánto tardó la búsqueda.
 
 ## El emulador

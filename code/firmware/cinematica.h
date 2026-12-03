@@ -1,5 +1,6 @@
-/*
- * Cinemática directa del brazo: puntos, marcos y esferas para cinco ángulos del modelo.
+/**
+ * @file
+ * @brief Cinemática directa del brazo: puntos, marcos y esferas para cinco ángulos del modelo.
  *
  * Archivo de 2025 (grupo J5, code/C/main/cinematica.h). En la simulación es cinematica.py.
  */
@@ -17,37 +18,33 @@ extern "C" {
 
 // Para abajo es implementado por el grupo J1.
 
-// Posición del brazo para unos ángulos dados.
+/** @brief Posición del brazo para unos ángulos dados. */
 typedef struct {
-    Vector3D puntos[6];      // p0 a p5
-    Vector3D esferas[5][5];  // centros globales de las esferas (CANTIDAD_ESFERAS[i] en el eslabón i), si se calcularon
-    double marcos[5][3][4];  // rotación y origen de cada eslabón: las tres primeras filas de M
+    Vector3D puntos[6];      ///< p0 a p5
+    Vector3D esferas[5][5];  ///< centros globales de las esferas (CANTIDAD_ESFERAS[i] en el eslabón i), si se calcularon
+    double marcos[5][3][4];  ///< rotación y origen de cada eslabón: las tres primeras filas de M
 } Geometria;
 
 /**
- * Puntos, marcos y esferas del brazo para cinco ángulos del modelo.
+ * @brief Puntos, marcos y esferas del brazo para cinco ángulos del modelo.
  *
  * Para cada eslabón i: M = M_acum * (Rfix_i * Rz(theta_i)) y después M_acum = M * T(SALTO_i).
  *
- * Args:
- *     angulos: los cinco ángulos del modelo, en grados.
- *     con_esferas: con false no calcula las esferas, para los usos que solo necesitan los puntos
- *         (la cadena virtual y el control final de FABRIK).
- *     g: donde se escribe la Geometria de la pose.
+ * @param angulos Los cinco ángulos del modelo, en grados.
+ * @param con_esferas Con false no calcula las esferas, para los usos que solo necesitan los puntos
+ *     (la cadena virtual y el control final de FABRIK).
+ * @param[out] g Donde se escribe la Geometria de la pose.
  */
 void cinematica_directa(const double angulos[5], bool con_esferas, Geometria *g);
 
 /**
- * Distancia entre dos puntos 3D, como np.linalg.norm(a - b).
+ * @brief Distancia entre dos puntos 3D, como np.linalg.norm(a - b).
  *
  * Es de J5 (cinematica.c); se declara acá para usarla en los otros módulos.
  *
- * Args:
- *     a: el primer punto.
- *     b: el segundo punto.
- *
- * Returns:
- *     La distancia entre a y b.
+ * @param a El primer punto.
+ * @param b El segundo punto.
+ * @return La distancia entre a y b.
  */
 double np_linalg_norm(const double *a, const double *b);
 

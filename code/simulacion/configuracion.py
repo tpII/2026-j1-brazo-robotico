@@ -1,6 +1,6 @@
 """Datos del brazo y parámetros de la simulación.
 
-Archivo de 2025 (grupo J5, code/python/modular/configuracion.py).
+Archivo de 2025 (grupo J5, code/python/modular/configuracion.py). En C es configuracion.c.
 """
 import numpy as np
 
@@ -21,11 +21,12 @@ TOL_COLISION = 1e-9
 
 # --- 3. SERVOS MG90S (configuracion.c) --- #
 # Los horns se montan con los servos a 1500 us y el brazo en L: el brazo vertical; el antebrazo, la
-# muñeca y la pinza horizontales y en línea, y la base a 90 grados del frente.
+# muñeca y la pinza horizontales y en línea, y la base a 90 grados a la derecha del frente.
 SERVO_MIN_US = (550, 550, 550, 550, 450)
 SERVO_MAX_US = (2450, 2450, 2500, 2450, 2400)
-# El mismo home que con los SG90: (0, 140, -114.6, 4.5, 0) grados del modelo.
-SERVO_HOME_US = (550, 2006, 1199, 1550, 450)
+# Con los desvíos medidos en el brazo, este home es (-90, 129, -122.6, 4, 4) grados del modelo: la base
+# queda sobre la misma pata que en la L, con margen para girar hacia los dos lados.
+SERVO_HOME_US = (1647, 2006, 1199, 1655, 450)
 
 # Tablas de calibración (us, grados del servo) medidas en el brazo, de 45 en 45 grados a partir de la L,
 # que son 90 grados del servo. La del codo va al revés: con más pulso, menos grados.
@@ -37,9 +38,15 @@ LUT_POR_SERVO = (
     ((450, 0.0), (900, 45.0), (1500, 90.0), (2000, 135.0), (2400, 180.0)),   # pinza
 )
 
-# Grados del modelo: theta = signo * s + desvío (servo_a_modelo, en servos.py).
-SIGNO_MODELO = (-1, 1, -1, 1, 1)
-DESVIO_MODELO = (0.0, 0.0, 0.0, -90.0, 0.0)
+# Grados del modelo: theta = signo * s + desvío (servo_a_modelo, en servos.py). Los signos de la base y
+# de la muñeca se probaron en el brazo: con más pulso, los MG90S giran en sentido antihorario mirando
+# desde la punta del eje. Los desvíos de la base y el hombro se midieron con fotos del brazo en la L: con
+# esos pulsos, la base queda 12 grados en sentido horario respecto de la pata y el brazo 11 grados hacia
+# adelante. Los del codo, la muñeca y la pinza se eligieron comparando el brazo con el gemelo de a 25 us:
+# la muñeca en el home, y el codo y la pinza en la L. Si se vuelven a montar los horns, hay que medirlos
+# de nuevo.
+SIGNO_MODELO = (1, 1, -1, -1, 1)
+DESVIO_MODELO = (-192.0, -11.0, -8.0, 108.0, 4.0)
 
 # --- 4. FABRIK Y BÚSQUEDA --- #
 EPSILON = 0.5          # cm: el error que se acepta
@@ -51,8 +58,8 @@ PINZA_NEUTRA = 90.0    # alineada con el antebrazo en el modelo
 
 # --- 5. MOVIMIENTO --- #
 DT = 0.02                    # s entre pasos
-VEL_MAX_ARTICULACION = 60.0  # °/s
-VEL_MAX_PUNTO = 10.0         # cm/s, para p1 a p5 y los centros de las esferas
+VEL_MAX_ARTICULACION = 120.0  # °/s
+VEL_MAX_PUNTO = 20.0         # cm/s, para p1 a p5 y los centros de las esferas
 T_RAMPA = 0.3                # s para arrancar y para frenar
 
 # --- 6. PUNTA DE LA PINZA (de los STL) --- #

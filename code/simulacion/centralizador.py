@@ -5,7 +5,7 @@ vez que se lo llama (cada 20 ms) y arma la telemetría que lee la página del ge
 - Un pedido mientras el brazo se mueve se rechaza con «ocupado»; «Detener» frena el brazo
   en el paso en que está.
 - Un objetivo con valores que no son números finitos, o debajo del piso, se rechaza sin buscar.
-En C será centralizador.c y la parte del loop() de firmware.ino que mueve los servos.
+En C es centralizador.c, más la parte del loop() de firmware.ino que mueve los servos.
 Implementación J1.
 """
 import dataclasses
@@ -123,7 +123,10 @@ class Centralizador:
         return {"resultado": self.resultado.estado, "error_cm": self._error(), "metricas": self._metricas()}
 
     def avanzar(self):
-        """Un paso del movimiento. Antes de aplicarlo revisa que no choque."""
+        """Un paso del movimiento.
+
+        Antes de aplicarlo revisa que no choque; si choca, frena el brazo y deja ese paso como silueta.
+        """
         if self.estado != "moviendo":
             return
         paso = self._pasos[self._indice]

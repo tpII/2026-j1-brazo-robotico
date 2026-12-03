@@ -5,7 +5,6 @@
  * (azul transparente) y la silueta gris del mejor intento cuando no llega. Cada uno tiene sus
  * esferas de colisión. Usa las funciones de los otros scripts de web/ (y `$`, de panel.js), que
  * index.html carga antes que este.
- * Implementación J1.
  */
 
 const vista = crearEscena($("vista"));
@@ -13,7 +12,9 @@ agregarGrilla(vista.escena);
 const controles = agregarControles(vista.camara, vista.renderer.domElement);
 ajustarTamano(vista, $("vista"), $("panel"));
 
+/** Color de la pose a la que va el brazo mientras se mueve. */
 const AZUL = 0x3d8bfd;
+/** Color de la silueta del mejor intento. */
 const GRIS = 0x9aa5b1;
 const capas = {
   actual: { brazo: crearBrazo(vista.escena), esferas: crearEsferas(vista.escena) },
@@ -37,7 +38,7 @@ let dibujada = null; // la última telemetría
 function dibujar(t) {
   dibujada = t;
   const radio = t.sphere_radius ?? 1;
-  const verEsferas = $("esferas").checked || !t.marcos; // el firmware de 2025 no manda los marcos
+  const verEsferas = $("esferas").checked || !t.marcos; 
   const verBrazo = $("brazo").checked; // sin el brazo quedan solo las esferas
   const poses = {
     actual: t,

@@ -1,6 +1,7 @@
 """Corre todos los experimentos, en el orden de los informes, y regenera resultados/.
 
 Se corre desde code/simulacion/ con: python -m experimentos.todos
+Implementación J1.
 """
 import importlib
 import time

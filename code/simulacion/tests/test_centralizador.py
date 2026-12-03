@@ -1,5 +1,9 @@
-"""centralizador.py: el módulo central de lógica."""
+"""centralizador.py: el módulo central de lógica.
+
+Implementación J1.
+"""
 import json
+import math
 import unittest
 from unittest import mock
 
@@ -16,12 +20,22 @@ PAR_QUE_CHOCA = ((-90.0, 40.0, -100.0, -90.0, 0.0), (-90.0, 40.0, -100.0, -90.0,
 
 
 def _nuevo():
+    """Un centralizador recién iniciado.
+
+    Returns:
+        El Centralizador, con el brazo en el home.
+    """
     c = centralizador.Centralizador()
     c.iniciar()
     return c
 
 
 def _hasta_quieto(c):
+    """Avanza el movimiento hasta que el brazo deja de moverse.
+
+    Args:
+        c: el Centralizador.
+    """
     while c.telemetria()["estado"] == "moviendo":
         c.avanzar()
 
@@ -31,7 +45,7 @@ class TestCentralizador(unittest.TestCase):
     def test_iniciar(self):
         """Arranca quieto, con los pulsos del home y sin resultado."""
         t = _nuevo().telemetria()
-        self.assertEqual((t["estado"], t["pulsos_us"], t["resultado"]), ("quieto", [550, 2006, 1199, 1550, 450], None))
+        self.assertEqual((t["estado"], t["pulsos_us"], t["resultado"]), ("quieto", [1647, 2006, 1199, 1655, 450], None))
 
     def test_pedir_y_llegar(self):
         """Un objetivo alcanzable mueve el brazo paso a paso hasta que queda quieto."""
@@ -94,26 +108,29 @@ class TestCentralizador(unittest.TestCase):
         t = c.telemetria()
         self.assertEqual((t["estado"], t["angles"]), ("quieto", antes))
         self.assertIsNotNone(t["silueta"])
-        self.assertAlmostEqual(t["silueta"]["error_cm"], 4.528, delta=0.0005)   # «mejor intento a 4.528 cm»
+        self.assertAlmostEqual(t["silueta"]["error_cm"], 2.1395, delta=0.0005)   # «mejor intento a 2.140 cm»
         self.assertEqual(np.shape(t["silueta"]["marcos"]), (5, 3, 4))
 
     def test_bloqueado_marca_el_servo_en_el_tope(self):
-        """En el mejor intento hacia (5, 5, 7) el hombro quedó en su tope de 180°: es el servo que no deja llegar."""
+        """En el mejor intento hacia (5, 5, 7) el hombro quedó en su tope de -11°: es el servo que no deja llegar."""
         c = _nuevo()
         c.pedir_objetivo(5.0, 5.0, 7.0)
         self.assertEqual(c.telemetria()["silueta"]["servos_fuera_de_rango"], [False, True, False, False, False])
 
     def test_fuera_de_alcance_marca_los_angulos_fuera_de_rango(self):
-        """La cadena estirada hacia (19, 6, 1) no respeta los límites: la base apunta a 19° y el hombro baja de 0°."""
+        """La cadena estirada hacia (19, 6, 1) no respeta los límites: la base apunta a 19° y el codo queda recto, en 0°."""
         c = _nuevo()
         self.assertEqual(c.pedir_objetivo(19.0, 6.0, 1.0)["resultado"], "fuera_de_alcance")
-        self.assertEqual(c.telemetria()["silueta"]["servos_fuera_de_rango"], [True, True, False, False, False])
+        self.assertEqual(c.telemetria()["silueta"]["servos_fuera_de_rango"], [True, False, True, False, False])
 
     def test_fuera_de_alcance_en_el_tope_no_se_marca(self):
-        """Hacia (25, -0.5, 4.58), a la altura del hombro y en el plano de p5, la base y el hombro quedan en 0°."""
+        """La cadena estirada con la base y el hombro justo en sus topes (-12° y -11°) no los marca; el codo recto, sí."""
+        base, hombro = math.radians(-12.0), math.radians(-11.0)
+        r_c, d = 18.0, -0.5   # el objetivo, a 18 cm en el plano y con p5 0.5 cm al costado
+        x, y = r_c * math.cos(base) - d * math.sin(base), r_c * math.sin(base) + d * math.cos(base)
         c = _nuevo()
-        self.assertEqual(c.pedir_objetivo(25.0, -0.5, 4.58)["resultado"], "fuera_de_alcance")
-        self.assertEqual(c.telemetria()["silueta"]["servos_fuera_de_rango"], [False] * 5)
+        self.assertEqual(c.pedir_objetivo(x, y, 4.58 + r_c * math.tan(hombro))["resultado"], "fuera_de_alcance")
+        self.assertEqual(c.telemetria()["silueta"]["servos_fuera_de_rango"], [False, False, True, False, False])
 
     def test_colision_no_marca_servos(self):
         """Una pose que choca respeta los rangos, aunque el hombro esté en un tope."""
@@ -138,14 +155,14 @@ class TestCentralizador(unittest.TestCase):
         self.assertEqual(set(t["metricas"]), {"posiciones", "ejecuciones", "iteraciones", "iteraciones_totales", "tiempo_ms"})
 
     def test_velocidad_en_el_movimiento(self):
-        """En cada paso ninguna articulación gira más de 1.2° (60 °/s en 20 ms)."""
+        """En cada paso ninguna articulación gira más de 2.4° (120 °/s en 20 ms)."""
         c = _nuevo()
         c.pedir_objetivo(*OBJ_OK)
         antes = c.telemetria()["angles"]
         while c.telemetria()["estado"] == "moviendo":
             c.avanzar()
             ahora = c.telemetria()["angles"]
-            self.assertLessEqual(max(abs(a - b) for a, b in zip(ahora, antes)), 1.2 + 1e-9)
+            self.assertLessEqual(max(abs(a - b) for a, b in zip(ahora, antes)), 2.4 + 1e-9)
             antes = ahora
 
     def test_home_vuelve(self):

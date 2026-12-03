@@ -1,28 +1,21 @@
 /**
  * @file El brazo 3D, armado con las piezas impresas en el marco de cada eslabón.
  *
- * Las piezas salen de los STL (web/piezas.js): el soporte en X (Foot), la base redonda con la cuna
- * de un servo (Swing), el brazo (Arm) y la horquilla con la caja de un servo (ArmFront). La base
- * redonda está dos veces, como base giratoria y como base de la mano, y ArmFront también, como
- * antebrazo y como mano en forma de pala. Los servos MG90S no están en los STL y se dibujan con
- * cajas y cilindros.
+ * Las piezas salen de los STL (web/piezas.js)
  *
  * La telemetría manda en `marcos` la rotación y el origen de cada eslabón, los mismos que usa la
  * cinemática directa (M_i). Cada pieza va en el marco que la mueve, así el dibujo sigue a la
  * simulación: la pieza que gira con la articulación i, con su horn, va en M_i, y el cuerpo de cada
  * servo va con la pieza que lo sostiene. Los largos también salen de la telemetría: el brazo y la
- * pala se estiran por el medio hasta los largos del modelo, y el servo de la muñeca se corre sobre
+ * pala se estiran hasta los largos del modelo, y el servo de la muñeca se corre sobre
  * su eje hasta que el horn toca la base de la mano.
- * Implementación J1.
  */
 
 /** Las piezas están en mm y la escena, en cm. */
 const MM = 0.1;
 
 /**
- * Servo MG90S (mm), con las cotas de su hoja de datos: el cuerpo (B y D), las orejas (E), la tapa
- * redonda del eje hasta C y el eje hasta A. El alto del cuerpo es aproximado. La altura de las
- * orejas y la distancia del eje a la punta del cuerpo son las que usan las cunas de los STL.
+ * Servo MG90S (mm), con las cotas de su hoja de datos
  */
 const MG90S = {
   largo: 22.8, ancho: 12.4, alto: 22.7, ejeDesdePunta: 5.9,
@@ -33,13 +26,22 @@ const MG90S = {
 /** Espesor de un horn (mm). */
 const HORN = 1.5;
 
-/** Medidas de las piezas, tomadas de los STL (mm, en el marco de cada STL). */
+/** Medidas de Foot tomadas de su STL (mm): la altura de la tapa de la caja del servo de la base. */
 const FOOT = { tapaCaja: 19.2 };
+
+/** Medidas de Swing tomadas de su STL (mm): la altura del eje del servo acostado y la pared de atrás de la cuna. */
 const SWING = { ejeServo: 12.9, paredCuna: -11.5 };
+
+/**
+ * Medidas de Arm tomadas de su STL (mm): el eje del codo, la altura de los ejes de las horquillas, desde
+ * dónde se estira y la cara de la placa donde va el horn.
+ */
 const ARM = { codo: 49.5, altoEje: 8, estirarDesde: 27, placaHorn: 17.5 };
+
+/** Medidas de ArmFront tomadas de su STL (mm): la punta y desde dónde se estira. */
 const ARMFRONT = { punta: 43.3, estirarDesde: 26.25 };
 
-/** Colores del brazo real: PLA blanco y servos MG90S de carcasa oscura, etiqueta magenta y horns negros. */
+/** Colores del brazo real */
 const COLORES = { pla: 0xe4e6e9, servo: 0x3b3734, etiqueta: 0xd0328c, horn: 0x1f1f1f };
 
 /**
@@ -47,12 +49,15 @@ const COLORES = { pla: 0xe4e6e9, servo: 0x3b3734, etiqueta: 0xd0328c, horn: 0x1f
  * pasados a cm. En las horquillas el eje de la articulación es y del STL y la pieza crece sobre x.
  */
 const A_ESLABON = {
-  // Brazo y antebrazo: la pieza sobre x del eslabón y la y del STL contra el eje de giro (z).
-  brazo: [MM, 0, 0, 0, 0, 0, MM, -ARM.altoEje * MM, 0, -MM, 0, 0],
-  // Base de la mano: el disco mira hacia adelante (-z del eslabón) y el eje del servo 4 queda sobre x.
-  baseMano: [0, -MM, 0, 0, -MM, 0, 0, 0, 0, 0, -MM, 0],
-  // La pala: crece hacia -y del eslabón, que es hacia p5, con la y del STL contra el eje del servo 4.
-  pala: [0, 0, MM, -ARM.altoEje * MM, -MM, 0, 0, 0, 0, -MM, 0, 0],
+  // Brazo y antebrazo: la pieza sobre x del eslabón y la y del STL sobre el eje de giro (+z), así los
+  // horns y los ejes de los servos quedan en +z, como en el brazo armado.
+  brazo: [MM, 0, 0, 0, 0, 0, -MM, ARM.altoEje * MM, 0, MM, 0, 0],
+  // Base de la mano: el disco mira hacia adelante (-z del eslabón) y el eje del servo 4 sale hacia +x,
+  // como en el brazo armado.
+  baseMano: [0, MM, 0, 0, MM, 0, 0, 0, 0, 0, -MM, 0],
+  // La pala: crece hacia -y del eslabón, que es hacia p5, con la y del STL hacia la punta del eje del
+  // servo 4 (+z), donde está el horn.
+  pala: [0, 0, -MM, ARM.altoEje * MM, -MM, 0, 0, 0, 0, MM, 0, 0],
 };
 
 /** Un horn en la cara de afuera de la placa de una horquilla, sobre el eje (mm del STL). */
@@ -84,6 +89,7 @@ function crearBrazo(escena, { conBase = true, color = null, opacidad = 1 } = {})
   const eslabones = Array.from({ length: 5 }, () => marcoMovil(grupo));
   let saltos = null;
 
+  /** Lleva el brazo a una pose; vuelve a armar las piezas solo si cambiaron los largos. */
   function actualizar(dibujo) {
     grupo.visible = Boolean(dibujo?.marcos);
     if (!grupo.visible) return;
@@ -139,7 +145,8 @@ function armarSoporte(grupo, m) {
  * @param {number} alturaHombro - De la mesa al eje del hombro (cm).
  */
 function armarBaseGiratoria(grupo, m, alturaHombro) {
-  const aBase = [MM, 0, 0, 0, 0, MM, 0, 0, 0, 0, MM, alturaHombro - SWING.ejeServo * MM];
+  // Girada media vuelta: el eje del servo del hombro sale hacia -y del eslabón, que es +z del brazo.
+  const aBase = [-MM, 0, 0, 0, 0, -MM, 0, 0, 0, 0, MM, alturaHombro - SWING.ejeServo * MM];
   grupo.add(pieza("Swing", m.pla, aBase));
   grupo.add(horn(m, componer(aBase, HORN_BAJO_DISCO)));
   grupo.add(servo(m, componer(aBase, servoEnCuna())));
@@ -174,8 +181,8 @@ function armarAntebrazo(grupo, m, salto, largoMuneca) {
   // Donde apoya la base de la mano, que tiene el eje del servo 4 (p4) a SWING.ejeServo de su fondo.
   const cara = (salto[0] + largoMuneca) / MM - SWING.ejeServo;
   const fondo = cara - HORN - MG90S.tapa;
-  const lateral = -salto[2] / MM;
-  const altura = salto[1] / MM + ARM.altoEje;
+  const lateral = salto[2] / MM;
+  const altura = ARM.altoEje - salto[1] / MM;
   // El cuerpo va hacia el medio de la caja, porque el eje está cerca de una punta.
   const ubicacion = lateral < 0.5
     ? [0, 0, 1, fondo, 0, -1, 0, lateral, 1, 0, 0, altura]

@@ -1,3 +1,8 @@
+/*
+ * El estilo de la página del gemelo digital: la vista 3D ocupa toda la ventana y el panel
+ * se encuentra arriba a la izquierda. 
+ */
+
 body {
   margin: 0;
 }
@@ -39,6 +44,7 @@ body {
   overflow: hidden;
 }
 
+/* La vista ocupa toda la ventana y el panel flota encima, con su propia barra de desplazamiento. */
 #vista {
   position: fixed;
   inset: 0;

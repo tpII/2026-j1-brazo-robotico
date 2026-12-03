@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Gemelo digital del brazo</title>
     <!--
-      Como la página de J5, se abre con doble clic y le pide los datos al ESP32, cuya dirección está
+      Pide los datos al ESP32, cuya dirección está
       en web/conexion.js: GET data (telemetría), POST set (objetivo x, y, z), POST detener y POST home.
     -->
     <link rel="stylesheet" href="web/style.css?v=3" />
@@ -17,11 +17,6 @@
         }
       }
     </script>
-    <!--
-      three.js solo viene como módulo; queda en window para los scripts de web/, que no son módulos
-      porque el navegador no carga módulos desde un archivo abierto con doble clic. Con defer, todos
-      corren en este orden cuando termina de leerse la página.
-    -->
     <script type="module">
       import * as THREE from "three";
       import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -67,8 +62,8 @@
         Mostrar el brazo
       </label>
       <div class="botones-accion">
-        <button id="home" type="button" title="Volver a la posición de reposo">🏠 Home</button>
-        <button id="detener" type="button" title="Frenar el movimiento">⏹ Detener</button>
+        <button id="home" type="button" title="Volver a la posición de reposo">Home</button>
+        <button id="detener" type="button" title="Frenar el movimiento">Detener</button>
       </div>
 
       <div id="mensaje">Esperando datos…</div>
@@ -88,7 +83,7 @@
         </dt>
         <dd id="iteraciones">—</dd>
         <dt
-          title="Posiciones de la muñeca y la pinza que probó la búsqueda, de 361, hasta encontrar una pose que llega sin chocar."
+          title="Posiciones de la muñeca y la pinza que probó la búsqueda, de 324, hasta encontrar una pose que llega sin chocar."
         >
           Posiciones
         </dt>

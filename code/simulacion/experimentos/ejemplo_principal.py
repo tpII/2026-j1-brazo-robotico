@@ -1,4 +1,6 @@
 """El ejemplo que recorre toda la implementación: el objetivo (5, -5, 7) con la muñeca y la pinza neutras.
+
+Implementación J1.
 """
 import math
 
@@ -20,12 +22,27 @@ OBJETIVO_TRABA = np.array([5.0, -5.0, 8.0])     # un centímetro más arriba, v2
 
 
 def _redondear(v, n=3):
-    """Redondea a n decimales y devuelve una lista, sin -0.0."""
+    """Redondea a n decimales y devuelve una lista, sin -0.0.
+
+    Args:
+        v: un número, un vector o una matriz.
+        n: los decimales.
+
+    Returns:
+        Los valores redondeados, como lista (o como número, si v era un número).
+    """
     return (np.round(np.asarray(v, dtype=float), n) + 0.0).tolist()
 
 
 def _iteraciones(n):
-    """«1 iteración» o «n iteraciones»."""
+    """«1 iteración» o «n iteraciones».
+
+    Args:
+        n: la cantidad de iteraciones.
+
+    Returns:
+        El texto, en singular o en plural.
+    """
     return f"{n} iteración" if n == 1 else f"{n} iteraciones"
 
 

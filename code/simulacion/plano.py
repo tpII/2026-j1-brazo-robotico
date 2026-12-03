@@ -3,7 +3,7 @@
 Implementación de la cadena virtual, el Paso 0, el Paso 1 (planos
 candidatos), los ángulos del Paso 3, el recorte angular, la cadena estirada, el control final
 y la resolución de los planos en orden. Cada versión pone su propio paso de iteración.
-En C va a plano.c.
+En C es plano.c.
 Implementación J1.
 """
 import math
@@ -149,7 +149,14 @@ def ang(v):
 
 
 def _norm180(a):
-    """Lleva un ángulo en grados a [-180, 180)."""
+    """Lleva un ángulo en grados a [-180, 180).
+
+    Args:
+        a: ángulo en grados.
+
+    Returns:
+        El mismo ángulo, entre -180 (incluido) y 180.
+    """
     return (a + 180) % 360 - 180
 
 
@@ -159,8 +166,8 @@ def cadena_virtual(theta3, theta4):
     Se calcula con la cinemática directa en la pose cero.
 
     Args:
-        theta3: ángulo de la muñeca.
-        theta4: ángulo de la pinza.
+        theta3: ángulo de la muñeca (grados del modelo).
+        theta4: ángulo de la pinza (grados del modelo).
 
     Returns:
         La CadenaVirtual.
@@ -193,7 +200,8 @@ def planos_candidatos(objetivo, d):
         r_c = signo * math.sqrt(rho * rho - d * d)
         theta0 = _norm180(math.atan2(y, x) / D2R - math.atan2(d, r_c) / D2R)
         if en_rango(theta0, lo, hi):
-            planos.append((theta0, r_c))
+            # Escrito dentro del rango de la base, que puede pasar de -180 grados.
+            planos.append((ajustar_angulo(theta0, lo, hi)[0], r_c))
     return planos
 
 

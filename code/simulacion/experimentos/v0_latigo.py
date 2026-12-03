@@ -2,6 +2,7 @@
 
 El ángulo en p3 es entre las direcciones consecutivas p2->p3 y p3->p4. La inclinación de la
 columna es el ángulo entre p0->p1 y el eje z.
+Implementación J1.
 """
 import math
 
@@ -16,7 +17,15 @@ POSE_INICIAL = (0.0, 0.0, 0.0, 0.0, 0.0)
 
 
 def _angulo(a, b):
-    """Ángulo entre dos vectores, en grados."""
+    """Ángulo entre dos vectores, en grados.
+
+    Args:
+        a: un vector 3D.
+        b: el otro vector 3D.
+
+    Returns:
+        El ángulo entre a y b, de 0 a 180 grados.
+    """
     coseno = np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b))
     return math.degrees(math.acos(min(1.0, max(-1.0, coseno))))
 

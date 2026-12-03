@@ -13,7 +13,8 @@ Con los choques, una pose válida se acepta solo si ni ella ni el camino desde
 la pose actual chocan. Si choca, se descarta igual que una que no llega: se prueba el otro plano y
 después la siguiente posición. Una posición con la misma cadena que otra que llegó pero chocaba
 reusa sus ángulos con su propia muñeca y su propia pinza.
-En C va a busqueda.c. Implementación J1.
+En C es busqueda.c.
+Implementación J1.
 """
 import time
 from dataclasses import dataclass, field
@@ -101,7 +102,7 @@ def posiciones_busqueda():
     sola no mueve p5: solo lo saca del plano del brazo cuando la pinza está inclinada.
 
     Returns:
-        Una lista de tuplas (theta3, theta4); son 361 con los rangos del firmware.
+        Una lista de tuplas (theta3, theta4); son 324 con los rangos del firmware.
     """
     munecas = [cfg.MUNECA_NEUTRA] + _alrededor(cfg.MUNECA_NEUTRA, servos.rango_modelo(3))
     pinzas = [cfg.PINZA_NEUTRA] + _alrededor(cfg.PINZA_NEUTRA, servos.rango_modelo(4))
@@ -109,7 +110,15 @@ def posiciones_busqueda():
 
 
 def _misma_cadena(a, b):
-    """Si dos cadenas virtuales tienen el mismo l2, alpha y d."""
+    """Si dos cadenas virtuales tienen el mismo l2, alpha y d.
+
+    Args:
+        a: una plano.CadenaVirtual.
+        b: la otra plano.CadenaVirtual.
+
+    Returns:
+        True si las tres medidas coinciden.
+    """
     return abs(a.l2 - b.l2) < 1e-9 and abs(a.alfa - b.alfa) < 1e-9 and abs(a.d - b.d) < 1e-9
 
 

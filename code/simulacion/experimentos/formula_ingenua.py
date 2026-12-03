@@ -2,6 +2,7 @@
 
 Para cada pose se calcula atan2(||d_i x z_i||, d_i . z_i), con d_i = p(i+1) - p(i) y z_i el eje de giro
 del servo i que da la cinemática directa.
+Implementación J1.
 """
 import math
 

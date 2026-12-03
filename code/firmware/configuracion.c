@@ -1,5 +1,6 @@
-/*
- * Datos del brazo y parámetros del firmware.
+/**
+ * @file
+ * @brief Datos del brazo y parámetros del firmware.
  *
  * Archivo de 2025 (grupo J5, code/C/main/configuracion.c). En la simulación es configuracion.py.
  */
@@ -19,13 +20,15 @@ const double TOL_COLISION = 1e-9;
 
 // --- 3. SERVOS MG90S --- //
 // Los horns se montan con los servos a 1500 us y el brazo en L: el brazo vertical; el antebrazo, la
-// muñeca y la pinza horizontales y en línea, y la base a 90 grados del frente. La pinza baja hasta
-// 450 us. La ESP32Servo del gestor de librerías no manda pulsos de menos de 500 us (MIN_PULSE_WIDTH
-// en ESP32Servo.h), así que el firmware se tiene que compilar con ese mínimo en 450 o menos.
+// muñeca y la pinza horizontales y en línea, y la base a 90 grados a la derecha del frente. La pinza
+// baja hasta 450 us. La ESP32Servo del gestor de librerías no manda pulsos de menos de 500 us
+// (MIN_PULSE_WIDTH en ESP32Servo.h), así que el firmware se tiene que compilar con ese mínimo en 450
+// o menos.
 const int SERVO_MIN_US[5] = {550, 550, 550, 550, 450};
 const int SERVO_MAX_US[5] = {2450, 2450, 2500, 2450, 2400};
-// El mismo home que con los SG90: (0, 140, -114.6, 4.5, 0) grados del modelo.
-const int SERVO_HOME_US[5] = {550, 2006, 1199, 1550, 450};
+// Con los desvíos medidos en el brazo, este home es (-90, 129, -122.6, 4, 4) grados del modelo: la base
+// queda sobre la misma pata que en la L, con margen para girar hacia los dos lados.
+const int SERVO_HOME_US[5] = {1647, 2006, 1199, 1655, 450};
 
 // Tablas de calibración (us, grados del servo) medidas en el brazo, de 45 en 45 grados a partir de la L,
 // que son 90 grados del servo. La del codo va al revés: con más pulso, menos grados.
@@ -37,9 +40,15 @@ const PuntoCalibracion LUT_POR_SERVO[5][5] = {
     {{450, 0.0}, {900, 45.0}, {1500, 90.0}, {2000, 135.0}, {2400, 180.0}}   // pinza
 };
 
-// Grados del modelo: theta = signo * s + desvío (servo_a_modelo, en servos.c).
-const int SIGNO_MODELO[5] = {-1, 1, -1, 1, 1};
-const double DESVIO_MODELO[5] = {0.0, 0.0, 0.0, -90.0, 0.0};
+// Grados del modelo: theta = signo * s + desvío (servo_a_modelo, en servos.c). Los signos de la base y
+// de la muñeca se probaron en el brazo: con más pulso, los MG90S giran en sentido antihorario mirando
+// desde la punta del eje. Los desvíos de la base y el hombro se midieron con fotos del brazo en la L: con
+// esos pulsos, la base queda 12 grados en sentido horario respecto de la pata y el brazo 11 grados hacia
+// adelante. Los del codo, la muñeca y la pinza se eligieron comparando el brazo con el gemelo de a 25 us:
+// la muñeca en el home, y el codo y la pinza en la L. Si se vuelven a montar los horns, hay que medirlos
+// de nuevo.
+const int SIGNO_MODELO[5] = {1, 1, -1, -1, 1};
+const double DESVIO_MODELO[5] = {-192.0, -11.0, -8.0, 108.0, 4.0};
 
 // --- 4. FABRIK Y BÚSQUEDA --- //
 const double EPSILON = 0.5;          // cm: el error que se acepta
@@ -51,8 +60,8 @@ const double PINZA_NEUTRA = 90.0;    // alineada con el antebrazo en el modelo
 
 // --- 5. MOVIMIENTO --- //
 const double DT = 0.02;                    // s entre pasos
-const double VEL_MAX_ARTICULACION = 60.0;  // °/s
-const double VEL_MAX_PUNTO = 10.0;         // cm/s, para p1 a p5 y los centros de las esferas
+const double VEL_MAX_ARTICULACION = 120.0;  // °/s
+const double VEL_MAX_PUNTO = 20.0;         // cm/s, para p1 a p5 y los centros de las esferas
 const double T_RAMPA = 0.3;                // s para arrancar y para frenar
 
 // --- 6. PUNTA DE LA PINZA (de los STL) --- //

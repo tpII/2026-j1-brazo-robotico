@@ -1,7 +1,7 @@
 Objetivo (5.0, -5.0, 7.0) con la muñeca en 0.0° y la pinza en 90.0°
 
 Sección 5.2 (Paso 1): ρ = 7.07 cm, d = -0.50 cm, r_c = 7.05 cm, θ0 = -45.00° - (-4.05°) = -40.95°, T = [7.05, 2.42] cm
-Figura 4: (6.0, 1.0, 6.0) con la muñeca en 30° y la pinza en 140°: φ = 9.46°, d = 1.16 cm, r_c = 5.97 cm, θ0 = -1.52°, error 0.41 cm
+Figura 4: (6.0, 1.0, 6.0) con la muñeca en 40° y la pinza en 170°: φ = 9.46°, d = 2.24 cm, r_c = 5.65 cm, θ0 = -12.16°, error 0.34 cm
 
 Tabla 6: iteraciones de la v3 desde la pose cero (cm, dentro del plano)
   k = 0: codo [6.25, 0.0], punta [17.76, 0.0], error 10.98
@@ -13,9 +13,9 @@ Sección 5.6: ángulos (θ0, θ1, θ2) = [-40.95, 127.43, -140.62], p5 = [5.27, 
 
 Sección 6.1: codo arriba (θ1, θ2) = [132.87, -143.69], codo abajo = [-94.99, 143.69]
 Sección 6.2 (v1): (θ1, θ2) = [-89.56, 140.62], error 0.36 cm en 4 iteraciones
-Sección 6.3 (v1 con recorte al final): [0.0, -180.0], p5 a 12.55 cm
-Sección 6.4 (v2): el primer backward deja el hombro en -68.05° y el recorte lo lleva a 0.00°; termina en [0.0, 0.0], error 10.98 cm, 1 iteración, corta por eta
-Sección 6.4 (v2 con (5.0, -5.0, 8.0)): el primer backward deja el hombro en -60.41° y el recorte lo lleva a 0.00°; queda en [0.0, 0.0], error 11.24 cm, 1 iteración, corta por eta
+Sección 6.3 (v1 con recorte al final): [-11.0, -188.0], p5 a 11.80 cm
+Sección 6.4 (v2): el primer backward deja el hombro en -68.05° y el recorte lo lleva a -11.00°; termina en [-11.0, -188.0], error 11.80 cm, 2 iteraciones, corta por eta
+Sección 6.4 (v2 con (5.0, -5.0, 8.0)): el primer backward deja el hombro en -60.41° y el recorte lo lleva a -11.00°; queda en [-11.0, -188.0], error 11.83 cm, 2 iteraciones, corta por eta
 
 Coordenadas de las figuras (cm)
   home: [[0.0, 0.0, 0.0], [0.0, 0.0, 4.58], [6.25, 0.0, 4.58], [12.14, -0.5, 4.58], [13.43, -0.5, 4.58], [13.43, -0.5, 0.25]]
@@ -29,4 +29,4 @@ Coordenadas de las figuras (cm)
   latigo: [[0.0, 0.0, 0.0], [-1.161, -0.212, 4.425], [4.983, 0.912, 4.2], [9.738, -2.326, 5.558], [8.714, -3.016, 5.933], [5.012, -4.994, 6.997]]
   objetivo-plano: [5.328, -4.622, 7.0]
   u-plano: [0.755, -0.655]
-  superior: [6.0, 1.0, 9.462, -1.517, 5.971, 1.158]
+  superior: [6.0, 1.0, 9.462, -12.156, 5.655, 2.241]

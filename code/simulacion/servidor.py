@@ -1,4 +1,4 @@
-"""Emulador del ESP32: los mismos endpoints y el mismo JSON que va a tener el firmware.
+"""Emulador del ESP32: los mismos endpoints y el mismo JSON que el firmware.
 
     GET  /         la página del gemelo digital (code/index.html), con ?servidor= de este emulador
     GET  /web/...  el estilo y los scripts de la página (code/web/)
@@ -7,10 +7,11 @@
     POST /detener  frena el brazo
     POST /home     vuelve al home
 
-El bucle es el mismo que va a tener loop() en el ESP32: atiende una petición si hay una y, si
+El bucle es el mismo que el de loop() en el ESP32: atiende una petición si hay una y, si
 pasaron 20 ms desde el último paso, avanza uno. Si se atrasa no recupera el tiempo: entre dos
 pasos siempre hay por lo menos 20 ms, así el brazo nunca va más rápido que lo planificado.
 Se corre desde code/simulacion/ con: python servidor.py
+En C es firmware.ino.
 Implementación J1.
 """
 import argparse

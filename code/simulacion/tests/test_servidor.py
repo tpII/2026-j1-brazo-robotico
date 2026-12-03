@@ -2,6 +2,7 @@
 
 El test levanta el servidor en un puerto libre y corre su bucle en un hilo del test; el servidor
 mismo no usa hilos.
+Implementación J1.
 """
 import http.client
 import json
@@ -21,6 +22,7 @@ OBJ_OK = (5.0, -5.0, 7.0)
 class TestServidor(unittest.TestCase):
     """El emulador del ESP32, con pedidos HTTP de verdad."""
     def setUp(self):
+        """Levanta el emulador en un puerto libre y corre su bucle en un hilo."""
         self.c = centralizador.Centralizador()
         self.srv = servidor.crear_servidor(self.c, puerto=0, registrar=False)
         self.parar = threading.Event()
@@ -30,11 +32,21 @@ class TestServidor(unittest.TestCase):
         self.base = f"http://127.0.0.1:{self.srv.server_address[1]}"
 
     def tearDown(self):
+        """Corta el bucle y cierra el servidor."""
         self.parar.set()
         self.hilo.join(timeout=5)
         self.srv.server_close()
 
     def _pedir(self, ruta, campos=None):
+        """Hace un pedido HTTP al emulador: GET si no hay campos y POST si los hay.
+
+        Args:
+            ruta: la ruta, por ejemplo "/data".
+            campos: los campos del formulario del POST, o None para un GET.
+
+        Returns:
+            La tupla (código HTTP, encabezados, cuerpo en bytes), también cuando el código es de error.
+        """
         datos = urllib.parse.urlencode(campos).encode() if campos is not None else None
         pedido = urllib.request.Request(self.base + ruta, data=datos, method="POST" if campos is not None else "GET")
         try:
@@ -45,12 +57,23 @@ class TestServidor(unittest.TestCase):
                 return e.code, dict(e.headers), e.read()
 
     def _data(self):
+        """La telemetría de GET /data, ya leída del JSON."""
         return json.loads(self._pedir("/data")[2])
 
     def _post(self, ruta, **campos):
+        """Un POST con esos campos; devuelve la respuesta ya leída del JSON."""
         return json.loads(self._pedir(ruta, campos)[2])
 
     def _esperar(self, condicion, segundos):
+        """Espera a que se cumpla una condición, revisándola cada 50 ms.
+
+        Args:
+            condicion: función sin argumentos que devuelve True cuando se cumple.
+            segundos: cuánto esperar como máximo.
+
+        Returns:
+            True si se cumplió a tiempo.
+        """
         limite = time.monotonic() + segundos
         while time.monotonic() < limite:
             if condicion():

@@ -4,5 +4,5 @@ Tabla 5: cadena virtual según la muñeca y la pinza (l1 = 6.25 cm)
   θ3 = +0°, θ4 = 180°: l2 = 8.38 cm, α = 31.09°, d = -0.50 cm, p5 = [13.43, -0.5, 8.91]
   θ3 = +90°, θ4 = 0°: l2 = 7.18 cm, α = 0.00°, d = -4.83 cm, p5 = [13.43, -4.83, 4.58]
 
-Sección 5.1: l1 + l2 = 17.76 cm con la muñeca y la pinza neutras; según la pinza, va de 14.63 cm (θ4 = 0.0°) a 17.76 cm (θ4 = 90.0°)
+Sección 5.1: l1 + l2 = 17.76 cm con la muñeca y la pinza neutras; según la pinza, va de 14.37 cm (θ4 = 184.0°) a 17.76 cm (θ4 = 90.0°)
 Tabla 8 (ε): con ese alcance máximo, un grado en el hombro mueve la punta hasta 0.31 cm

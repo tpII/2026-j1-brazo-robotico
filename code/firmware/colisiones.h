@@ -1,5 +1,6 @@
-/*
- * Choques entre eslabones y contra la mesa, con las esferas de configuracion.c.
+/**
+ * @file
+ * @brief Choques entre eslabones y contra la mesa, con las esferas de configuracion.c.
  *
  * En la simulación es colisiones.py. Implementación J1.
  */
@@ -12,31 +13,28 @@
 extern "C" {
 #endif
 
-// Una esfera: el eslabón y su número dentro del eslabón.
+/** @brief Una esfera: el eslabón y su número dentro del eslabón. */
 typedef struct {
-    int eslabon;
-    int esfera;
+    int eslabon;  ///< el eslabón, de 0 a 4
+    int esfera;   ///< su número dentro del eslabón
 } IndiceEsfera;
 
-// Resultado de revisar una pose. Hay 5 eslabones (10 pares como máximo) y 17 esferas.
+/** @brief Resultado de revisar una pose. Hay 5 eslabones (10 pares como máximo) y 17 esferas. */
 typedef struct {
-    bool hay_choque;           // si algún par de eslabones choca o algo toca la mesa
-    int n_pares;               // cuántos pares chocan
-    int pares[10][2];          // los pares (i, j) de eslabones que chocan
-    int n_esferas;             // cuántas esferas chocan
-    IndiceEsfera esferas[17];  // las esferas que chocan entre eslabones o con la mesa, sin repetir
-    int n_piso;                // cuántas esferas tocan la mesa
-    IndiceEsfera piso[17];     // las esferas que tocan la mesa; en la pala, la más cercana a la esquina que la toca
+    bool hay_choque;           ///< si algún par de eslabones choca o algo toca la mesa
+    int n_pares;               ///< cuántos pares chocan
+    int pares[10][2];          ///< los pares (i, j) de eslabones que chocan
+    int n_esferas;             ///< cuántas esferas chocan
+    IndiceEsfera esferas[17];  ///< las esferas que chocan entre eslabones o con la mesa, sin repetir
+    int n_piso;                ///< cuántas esferas tocan la mesa
+    IndiceEsfera piso[17];     ///< las esferas que tocan la mesa; en la pala, la más cercana a la esquina que la toca
 } Colision;
 
 /**
- * Revisa los choques de una pose.
+ * @brief Revisa los choques de una pose.
  *
- * Args:
- *     pose: los cinco ángulos del modelo, en grados.
- *
- * Returns:
- *     La Colision de la pose.
+ * @param pose Los cinco ángulos del modelo, en grados.
+ * @return La Colision de la pose.
  */
 Colision detectar_colisiones(const double pose[5]);
 

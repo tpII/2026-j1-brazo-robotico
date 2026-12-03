@@ -1,6 +1,7 @@
 """La cadena virtual según la muñeca y la pinza, y el alcance l1 + l2.
 
 También lo que mueve la punta un grado en el hombro, con el alcance máximo.
+Implementación J1.
 """
 import math
 

@@ -1,4 +1,7 @@
-"""plano.py: lo común a las versiones de FABRIK en el plano."""
+"""plano.py: lo común a las versiones de FABRIK en el plano.
+
+Implementación J1.
+"""
 import math
 import unittest
 
@@ -8,6 +11,7 @@ import cinematica
 import experimentos.cadena_virtual
 import experimentos.formula_ingenua
 import plano
+import servos
 
 
 class TestPlano(unittest.TestCase):
@@ -49,12 +53,19 @@ class TestPlano(unittest.TestCase):
         np.testing.assert_allclose(g.ejes[2], [0, -1, 0], atol=1e-12)
 
     def test_alcance(self):
-        """Paso 0: 17.76 cm con la muñeca y la pinza neutras, de 14.63 a 17.76 según la pinza."""
+        """Paso 0: 17.76 cm con la muñeca y la pinza neutras, de 14.37 a 17.76 según la pinza."""
         r = experimentos.cadena_virtual.calcular()
         self.assertAlmostEqual(r["alcance_neutra"], 17.76, delta=0.005)
-        self.assertAlmostEqual(r["alcance_min"], 14.63, delta=0.005)
+        self.assertAlmostEqual(r["alcance_min"], 14.37, delta=0.005)
         self.assertAlmostEqual(r["alcance_max"], 17.76, delta=0.005)
-        self.assertEqual((r["pinza_min"], r["pinza_max"]), (0.0, 90.0))
+        self.assertEqual((r["pinza_min"], r["pinza_max"]), (184.0, 90.0))
+
+    def test_base_pasada_de_menos_180(self):
+        """Paso 1: un plano con la base entre -192 y -180 grados queda escrito dentro de su rango."""
+        x, y = 10 * math.cos(math.radians(-185)), 10 * math.sin(math.radians(-185))
+        (theta0, r_c), = plano.planos_candidatos((x, y, 5.0), 0.0)
+        self.assertAlmostEqual(theta0, -185.0, places=9)
+        self.assertAlmostEqual(r_c, 10.0, places=9)
 
     def test_desplazamiento_por_grado(self):
         """Un grado en el hombro mueve la punta hasta 0.31 cm."""
@@ -81,18 +92,18 @@ class TestPlano(unittest.TestCase):
     def test_planos_degenerados(self):
         """Objetivos sobre el eje de la base o más cerca que |d|."""
         self.assertEqual(plano.planos_candidatos(np.array([0.0, 0.0, 9.0]), -2.0), [])   # rho < |d|
-        for o, d in (((0.0, 0.0, 9.0), 0.0), ((0.0, -2.0, 5.0), -2.0)):                 # r_c = 0
+        for o, d in (((0.0, 0.0, 9.0), 0.0), ((-2.0, 0.0, 5.0), -2.0)):                 # r_c = 0
             planos = plano.planos_candidatos(np.array(o), d)
             self.assertTrue(planos)
             for t0, rc in planos:
-                self.assertTrue(plano.en_rango(t0, -180, 0))
+                self.assertTrue(plano.en_rango(t0, *servos.rango_modelo(0)))
                 self.assertAlmostEqual(rc, 0.0, places=9)
 
     def test_recorte_angular(self):
-        """-170° se lleva a 180° con el rango del hombro."""
-        self.assertEqual(plano.ajustar_angulo(-170, 0, 180), (180, True))
-        self.assertEqual(plano.ajustar_angulo(350, 0, 180), (0, True))
-        self.assertEqual(plano.ajustar_angulo(90, 0, 180), (90, False))
+        """-170° se lleva a 169° con el rango del hombro."""
+        self.assertEqual(plano.ajustar_angulo(-170, -11, 169), (169, True))
+        self.assertEqual(plano.ajustar_angulo(340, -11, 169), (-11, True))
+        self.assertEqual(plano.ajustar_angulo(90, -11, 169), (90, False))
 
     def test_en_rango_con_tolerancia(self):
         """en_rango acepta los topes con una tolerancia y rechaza lo que se pasa."""

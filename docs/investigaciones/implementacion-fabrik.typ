@@ -16,7 +16,7 @@
 #let objetivo-plano = (5.328, -4.622, 7.000)
 #let hombro = (0.0, 0.0, 4.58)
 #let u-plano = (0.755, -0.655)
-#let superior = (objetivo: (6.000, 1.000), phi: 9.462, theta0: -1.517, r-c: 5.971, d: 1.158)
+#let superior = (objetivo: (6.000, 1.000), phi: 9.462, theta0: -12.156, r-c: 5.6549, d: 2.241)
 #let poses = (
   home: (
     (0.000, 0.000, 0.000),
@@ -366,8 +366,8 @@
     node-inset: 5pt,
     edge-stroke: 0.6pt,
     node((0, 0), align(center)[*v0* \ modelo general \ 3D con rótulas \ no aplicable], name: <v0>, ..caja(bermellon)),
-    node((1, 0), align(center)[*v1* \ bisagras (Fig. 7) \ sin límites \ 38 % · 71 %], name: <v1>, ..caja(naranja)),
-    node((2, 0), align(center)[*v2* \ + límites en \ cada paso \ 42 % · 74 %], name: <v2>, ..caja(naranja)),
+    node((1, 0), align(center)[*v1* \ bisagras (Fig. 7) \ sin límites \ 46 % · 71 %], name: <v1>, ..caja(naranja)),
+    node((2, 0), align(center)[*v2* \ + límites en \ cada paso \ 49 % · 75 %], name: <v2>, ..caja(naranja)),
     node((3, 0), align(center)[*v3* \ + regla del codo \ (pole) \ 99 % · 99 %], name: <v3>, ..caja(azul)),
     edge(<v0>, <v1>, "-|>"),
     edge(<v1>, <v2>, "-|>"),
@@ -538,7 +538,7 @@ $
   M_"eslabón"^((i)) = M_"acum" dot.op R_"fix"^((i)) dot.op R_z (theta_i), quad M_"acum" <- M_"eslabón"^((i)) dot.op T("SALTO"_i)
 $
 
-Con las medidas del brazo, en la _pose cero_ (todos los ángulos del modelo en 0°) las articulaciones quedan en las posiciones de la @tab-home, que se dibujan en la @fig-home. El _home_ del firmware es otra pose. Lleva los servos a 550, 2006, 1199, 1550 y 450 µs, que en ángulos del modelo son $(0°, 140°, -114.6°, 4.5°, 0°)$, con el brazo inclinado hacia atrás y el codo doblado. Es la pose en la que arranca el brazo y la misma que muestra el gemelo digital en la Figura 5 del informe final del grupo J5 @informe_final_j5_2025.
+Con las medidas del brazo, en la _pose cero_ (todos los ángulos del modelo en 0°) las articulaciones quedan en las posiciones de la @tab-home, que se dibujan en la @fig-home. El brazo arranca en otra pose, el _home_ del firmware. Lleva los servos a 1647, 2006, 1199, 1655 y 450 µs, que en ángulos del modelo son $(-90°, 129°, -122.6°, 4°, 4°)$, con el brazo inclinado hacia atrás y el codo doblado. La base apunta hacia el mismo lado que en la pose en L en que se montan los horns (@sec-convencion), y desde ahí puede girar hacia los dos lados.
 
 #figure(
   table(
@@ -559,7 +559,7 @@ Con las medidas del brazo, en la _pose cero_ (todos los ángulos del modelo en 0
 
 #figure(
   figura-home,
-  caption: [Brazo en la pose cero. En verde punteado se ven los ejes de giro. El de la base es vertical, los del hombro, el codo y la pinza son horizontales y paralelos, y el de la muñeca va a lo largo del antebrazo. Con la pinza en 0° la mano queda perpendicular al antebrazo, hacia abajo, y su punta queda 0.25 cm por encima del piso. La pose cero es una referencia del modelo y no es la pose en la que arranca el brazo. El plano celeste es el plano vertical del brazo.],
+  caption: [Brazo en la pose cero. En verde punteado se ven los ejes de giro. El de la base es vertical, los del hombro, el codo y la pinza son horizontales y paralelos, y el de la muñeca va a lo largo del antebrazo. Con la pinza en 0° la mano queda perpendicular al antebrazo, hacia abajo, y su punta queda 0.25 cm por encima del piso. La pose cero es una referencia del modelo; el brazo arranca en el _home_. El plano celeste es el plano vertical del brazo.],
 ) <fig-home>
 
 
@@ -614,7 +614,7 @@ En los experimentos del paper con un modelo humano, esta técnica de bisagra se 
 
 == Resultados reportados en el paper
 
-La @tab-paper resume la Tabla 1 del paper, obtenida con una cadena de 10 articulaciones sin restricciones, un objetivo alcanzable. Estos valores sirven para comparar los métodos entre sí, pero no para estimar tiempos en el ESP32.
+La @tab-paper resume la Tabla 1 del paper, obtenida con una cadena de 10 articulaciones sin restricciones y un objetivo alcanzable. Estos valores sirven para comparar los métodos entre sí, pero no para estimar tiempos en el ESP32.
 
 #figure(
   table(
@@ -699,7 +699,7 @@ El algoritmo completo se explica con el ejemplo que se usa en todo el informe, e
 
 Antes de iterar se verifican dos condiciones:
 + Como $bold(p)_5$ puede quedar a $|d|$ del plano del brazo (@sec-cadena-virtual), para que exista un plano que lo deje sobre el objetivo, la distancia horizontal del objetivo al eje de la base tiene que ser al menos $|d|$: #box($rho = sqrt(x^2 + y^2) >= |d|$).
-+ Dentro del plano del brazo, el objetivo tiene que quedar a lo sumo a #box($l_1 + l_2$) del hombro, #box($norm(bold(T)) <= l_1 + l_2$), con $bold(T)$ definido en el Paso 1. Esa suma vale 17.76~cm con la muñeca y la pinza neutras, que es su valor máximo. Con la muñeca neutra y la pinza en 0° baja a 14.63~cm.
++ Dentro del plano del brazo, el objetivo tiene que quedar a lo sumo a #box($l_1 + l_2$) del hombro, #box($norm(bold(T)) <= l_1 + l_2$), con $bold(T)$ definido en el Paso 1. Esa suma vale 17.76~cm con la muñeca y la pinza neutras, que es su valor máximo. Con la muñeca neutra y la pinza en 184° baja a 14.37~cm.
 
 Si alguna de las dos falla, el objetivo está fuera de alcance con esas posiciones de la muñeca y la pinza, y se prueba la siguiente (@sec-incognitas). Si no queda ninguna, no se itera y, como en el Algoritmo 1 del paper, se calcula la cadena estirada hacia el objetivo, sin tener en cuenta los límites de los servos. Esa cadena se muestra como silueta y el brazo no se mueve (@sec-validacion). En cambio, cumplir las dos condiciones no garantiza llegar respetando los límites, y eso se sabe recién durante la iteración.
 
@@ -711,15 +711,15 @@ $
   rho = sqrt(x^2 + y^2), quad r_c = plus.minus sqrt(rho^2 - d^2), quad theta_0 = op("atan2")(y, x) - op("atan2")(d, r_c)
 $
 
-Existen dos planos candidatos. Con $r_c > 0$ el brazo apunta hacia el objetivo, mientras que con #box($r_c < 0$) el plano queda girado al revés y el brazo tiene que inclinarse hacia atrás, por encima de la base. Se descartan los candidatos que dejan la base fuera de su rango, se prueba primero el plano que apunta al objetivo y el otro se usa solo si con el primero no se llega.
+Hay dos planos candidatos. Con $r_c > 0$ el brazo apunta hacia el objetivo, mientras que con #box($r_c < 0$) el plano queda girado al revés y el brazo tiene que inclinarse hacia atrás, por encima de la base. Se descartan los candidatos que dejan la base fuera de su rango, se prueba primero el plano que apunta al objetivo y el otro se usa solo si con el primero no se llega.
 
 En el ejemplo, con la muñeca y la pinza neutras, $d = -0.5$ cm, que es el desvío del antebrazo. Entonces $rho = 7.07$ cm, $r_c = 7.05$ cm y la base gira a $theta_0 = -45° - (-4.05°) = -40.95°$, un poco corrida respecto de la dirección del objetivo, para que el desvío deje la punta sobre él. El otro candidato, $theta_0 = 130.95°$, queda fuera del rango de la base. Dentro del plano, el objetivo queda en $bold(T) = (r_c, thin z - z_h) = (7.05, 2.42)$ cm respecto del hombro, donde $z_h = 4.58$ cm es la altura del hombro.
 
-La @fig-superior muestra un caso con un $d$ mayor, el objetivo $(6, 1, 6)$. Apuntarle exigiría girar la base a $phi = 9.46°$, fuera de su rango, y con la muñeca neutra no se llega. La búsqueda, sin revisar choques, lo resuelve con la muñeca en 30° y la pinza en 140° (@sec-incognitas): $bold(p)_5$ queda $d = 1.16$ cm al costado del plano, $r_c = 5.97$ cm y la base gira a $theta_0 = -1.52°$, dentro de su rango.
+La @fig-superior muestra un caso con un $d$ mayor, el objetivo $(6, 1, 6)$. Apuntarle exigiría girar la base a $phi = 9.46°$, fuera de su rango, y con la muñeca neutra no se llega. La búsqueda, sin revisar choques, lo resuelve con la muñeca en 40° y la pinza en 170° (@sec-incognitas): $bold(p)_5$ queda $d = 2.24$ cm al costado del plano, $r_c = 5.65$ cm y la base gira a $theta_0 = -12.16°$, justo dentro de su rango, que termina en $-12°$.
 
 #figure(
   figura-vista-superior,
-  caption: [Vista superior del Paso 1 para el objetivo $(6, 1, 6)$, con la muñeca en 30° y la pinza en 140°. La línea gris rayada apunta directo al objetivo, a $9.5°$, fuera del rango de la base ($-180°$ a $0°$). Como $bold(p)_5$ queda 1.16 cm al costado del plano, la base gira a $-1.5°$ y el desvío lateral lo lleva al objetivo.],
+  caption: [Vista superior del Paso 1 para el objetivo $(6, 1, 6)$, con la muñeca en 40° y la pinza en 170°. La línea gris rayada apunta directo al objetivo, a $9.5°$, fuera del rango de la base ($-192°$ a $-12°$). Como $bold(p)_5$ queda 2.24 cm al costado del plano, la base gira a $-12.2°$ y el desvío lateral lo lleva al objetivo.],
 ) <fig-superior>
 
 == La cadena virtual hombro, codo, $bold(p)_5$ <sec-cadena-virtual>
@@ -796,17 +796,17 @@ La @tab-iteraciones muestra cómo evoluciona la cadena para el objetivo de ejemp
   caption: [Iteraciones para el objetivo $(5, -5, 7)$ con la versión v3. Coordenadas en cm dentro del plano, medidas desde el hombro.],
 ) <tab-iteraciones>
 
-Después del espejo de la primera iteración el codo ya queda del lado permitido, y en las siguientes se acomoda hasta que el error baja de $epsilon = 0.5$ cm en la cuarta. Los ángulos resultantes son #box($(theta_0, theta_1, theta_2) = (-40.95°, 127.43°, -140.62°)$), y al aplicarles la cinemática directa se obtiene $bold(p)_5 = (5.27, -5.23, 6.92)$, a 0.36~cm del objetivo. La cadena virtual mide 11.51 cm, casi el doble que el brazo, así que para un objetivo tan cercano al hombro el codo se pliega mucho: el brazo queda inclinado hacia atrás y el antebrazo vuelve hacia el objetivo. Este resultado es el de FABRIK sin revisar choques. Con el codo en $-140.62°$ se pasa el tope de $-139°$ (@sec-validacion), así que la búsqueda completa lo descarta y, desde la misma pose de partida, llega con la pinza en 80° y el codo en $-136.62°$, a 0.35~cm.
+Después del espejo de la primera iteración el codo ya queda del lado permitido, y en las siguientes se acomoda hasta que el error baja de $epsilon = 0.5$ cm en la cuarta. Los ángulos resultantes son #box($(theta_0, theta_1, theta_2) = (-40.95°, 127.43°, -140.62°)$), y al aplicarles la cinemática directa se obtiene $bold(p)_5 = (5.27, -5.23, 6.92)$, a 0.36~cm del objetivo. La cadena virtual mide 11.51 cm, casi el doble que el brazo. Por eso, con un objetivo tan cercano al hombro, el codo se pliega mucho: el brazo queda inclinado hacia atrás y el antebrazo vuelve hacia el objetivo. Este resultado es el de FABRIK sin revisar choques. Con el codo en $-140.62°$ se pasa el tope de $-139°$ (@sec-validacion), así que la búsqueda completa lo descarta y, desde la misma pose de partida, llega con la pinza en 80° y el codo en $-136.62°$, a 0.35~cm.
 
 #pagebreak()
 = El problema del codo abajo <sec-problema>
 
 == Dos maneras de llegar al mismo punto
 
-El codo del modelo va de $-180°$ a $0°$, así que el antebrazo solo puede caer respecto del brazo. Sin embargo, para llegar a un mismo punto, el triángulo que forman el hombro, el codo y la punta se puede armar de dos maneras: con el codo por arriba o por debajo de la recta que une el hombro con el objetivo. Ambas tienen las mismas longitudes y ubican $bold(p)_5$ exactamente sobre el objetivo, pero solo una respeta los rangos de los servos:
+El codo del modelo va de $-188°$ a $-8°$, así que el antebrazo solo puede caer respecto del brazo. Sin embargo, para llegar a un mismo punto, el triángulo que forman el hombro, el codo y la punta se puede armar de dos maneras: con el codo por arriba o por debajo de la recta que une el hombro con el objetivo. Ambas tienen las mismas longitudes y ubican $bold(p)_5$ exactamente sobre el objetivo, pero solo una respeta los rangos de los servos:
 
 - *Codo arriba* ($theta_1 = 132.87°$, $theta_2 = -143.69°$): respeta los rangos, aunque el codo pasa el tope de $-139°$ (@sec-validacion).
-- *Codo abajo* ($theta_1 = -94.99°$, $theta_2 = +143.69°$): imposible, porque el codo doblaría al revés y el hombro bajaría de 0°.
+- *Codo abajo* ($theta_1 = -94.99°$, $theta_2 = +143.69°$): imposible, porque el codo doblaría al revés y el hombro bajaría de $-11°$.
 
 #figure(
   [
@@ -857,11 +857,11 @@ FABRIK no distingue cuál de las dos soluciones es la permitida. En general conv
 
 == Ajustar los ángulos al final no resuelve el problema
 
-Una alternativa sería ajustar cada ángulo a su rango después de converger y declarar inválida la pose si hubo que ajustar alguno. En el ejemplo, el hombro pasa de $-89.56°$ a $0°$, el tope más cercano medido en ángulo, y el codo de $140.62°$ a $-180°$. El brazo queda plegado sobre sí mismo, con $bold(p)_5$ a 12.55 cm del objetivo. La pose se declara inválida, aunque el objetivo era alcanzable con el codo arriba.
+Una alternativa sería ajustar cada ángulo a su rango después de converger y declarar inválida la pose si hubo que ajustar alguno. En el ejemplo, el hombro pasa de $-89.56°$ a $-11°$, el tope más cercano medido en ángulo, y el codo de $140.62°$ a $-188°$. El brazo queda plegado sobre sí mismo, con $bold(p)_5$ a 11.80 cm del objetivo. La pose se declara inválida, aunque el objetivo era alcanzable con el codo arriba.
 
 == Limitar en cada paso tampoco alcanza
 
-Si se aplican los rangos en cada paso pero no se controla el lado del codo, el resultado depende de hacia qué tope cae el recorte. En el ejemplo, el primer backward deja el hombro en $-68.05°$, más cerca del tope de 0° que del de 180°, y el recorte lo lleva a $0°$. El brazo queda recto, el error se mantiene en 10.98 cm y, como esa iteración deja $bold(p)_5$ donde estaba, el algoritmo corta por falta de mejora. Con el objetivo un centímetro más arriba, en $(5, -5, 8)$, pasa lo mismo: el primer backward deja el hombro en $-60.41°$, el recorte lo lleva a $0°$ y el error queda en 11.24 cm. La cadena queda trabada en la pose recta porque choca con el límite del codo por el lado equivocado.
+Si se aplican los rangos en cada paso pero no se controla el lado del codo, la cadena puede quedar trabada contra un tope cuando el recorte cae del lado equivocado. En el ejemplo, el primer backward deja el hombro en $-68.05°$, más cerca del tope de $-11°$ que del de $169°$, y el recorte lo lleva a $-11°$. Desde ahí, para apuntar al objetivo el codo tendría que girar $+86.74°$, fuera de su rango, y el recorte lo lleva al tope más cercano medido en ángulo, $-188°$: el antebrazo queda plegado hacia atrás y el error sube de 10.98 a 11.80 cm. La segunda iteración deja $bold(p)_5$ donde estaba, así que el algoritmo corta por falta de mejora. Con el objetivo un centímetro más arriba, en $(5, -5, 8)$, pasa lo mismo: el primer backward deja el hombro en $-60.41°$, los recortes llevan el hombro a $-11°$ y el codo a $-188°$, y el error queda en 11.83 cm.
 
 == Magnitud del problema
 
@@ -874,10 +874,10 @@ Para medirlo se generaron 2000 objetivos alcanzables a partir de ángulos válid
     inset: 6pt,
     fill: (_, row) => if row == 0 { luma(220) } else if calc.even(row) { luma(245) } else { white },
     table.header([*Variante*], [*Desde la pose cero*], [*Desde pose al azar*]),
-    [v1: plano sin límites y chequeo al final], [757 (38 %)], [1410 (71 %)],
-    [v1 + espejo del codo una sola vez, al final], [1951 (98 %)], [1902 (95 %)],
-    [v2: límites en cada paso, sin regla del codo], [848 (42 %)], [1487 (74 %)],
-    [v3: límites en cada paso y regla del codo], [1980 (99 %)], [1975 (99 %)],
+    [v1: plano sin límites y chequeo al final], [920 (46 %)], [1429 (71 %)],
+    [v1 + espejo del codo una sola vez, al final], [1947 (97 %)], [1895 (95 %)],
+    [v2: límites en cada paso, sin regla del codo], [980 (49 %)], [1508 (75 %)],
+    [v3: límites en cada paso y regla del codo], [1975 (99 %)], [1972 (99 %)],
   ),
   caption: [Objetivos resueltos (error $<= 0.5$ cm y ángulos en rango) sobre 2000 objetivos alcanzables. Simulación en Python, con los límites del firmware (@tab-convencion).],
 ) <tab-medicion>
@@ -906,7 +906,7 @@ El pole de nuestro brazo es fijo, porque el codo siempre tiene que quedar del mi
     bold(E)' = 2 (bold(E) dot.op hat(bold(u))) thin hat(bold(u)) - bold(E), quad hat(bold(u)) = bold(T) / norm(bold(T))
   $
 
-El espejo no altera el funcionamiento de FABRIK. El hombro (origen) y el objetivo están sobre la recta, y una reflexión respecto de una recta conserva las distancias a los puntos de esa recta. Por lo tanto, $norm(bold(E)') = norm(bold(E))$ y $norm(bold(E)' - bold(T)) = norm(bold(E) - bold(T)) = l_2$. El forward sigue siendo válido y solo cambia el lado del codo. La @fig-con-regla muestra el resultado en el ejemplo.
+El espejo solo cambia el lado del codo y no altera el funcionamiento de FABRIK. El hombro (origen) y el objetivo están sobre la recta, y una reflexión respecto de una recta conserva las distancias a los puntos de esa recta. Por lo tanto, $norm(bold(E)') = norm(bold(E))$ y $norm(bold(E)' - bold(T)) = norm(bold(E) - bold(T)) = l_2$, y el forward sigue siendo válido. La @fig-con-regla muestra el resultado en el ejemplo.
 
 #figure(
   [
@@ -934,9 +934,9 @@ El espejo no altera el funcionamiento de FABRIK. El hombro (origen) y el objetiv
 
 En Maya el pole vector suele apuntar a un objeto de la escena @maya_pole_vector, y la cadena puede invertirse cuando el vector de la cadena lo cruza o queda opuesto a él @maya_rp_solver. En nuestro brazo el pole es «el lado permitido de la recta hombro→objetivo» y se define respecto de esa misma recta, así que nunca queda alineado con ella y no se producen vuelcos.
 
-El ángulo $alpha$ corre las fronteras de la regla. Con la cadena virtual, $s = l_1 l_2 sin(-(theta_2 + alpha))$. Entonces $s$ se anula en $theta_2 = -alpha$ y en $theta_2 = -180° - alpha$, y no en $theta_2 = 0$. Si $alpha > 0$, como pasa con la muñeca neutra y la pinza por encima de 90°, y el codo está casi recto, con $theta_2$ entre $-alpha$ y $0°$, la configuración es válida pero queda apenas del lado prohibido. La regla la reemplaza por su espejo, $theta'_2 = -theta_2 - 2 alpha$, que también es válida y llega al mismo punto con el codo un poco más doblado. Algo parecido ocurre con el codo casi plegado cuando, con la muñeca neutra, la pinza baja de 90°, porque entonces $alpha < 0$ y la segunda frontera queda dentro del rango del codo. En ese caso el espejo, tomado módulo 360°, vale $theta'_2 = -theta_2 - 2 alpha - 360°$. Los dos casos pueden importar cerca de los topes.
+El ángulo $alpha$ corre las fronteras de la regla. Con la cadena virtual, $s = l_1 l_2 sin(-(theta_2 + alpha))$. Entonces $s$ se anula en $theta_2 = -alpha$ y en $theta_2 = -180° - alpha$, y no en $theta_2 = 0$. El codo llega hasta $-8°$. Si $alpha > 8°$, como pasa con la muñeca neutra y la pinza por encima de 111°, y el codo está casi recto, con $theta_2$ entre $-alpha$ y $-8°$, la configuración es válida pero queda apenas del lado prohibido. La regla la reemplaza por su espejo, $theta'_2 = -theta_2 - 2 alpha$, que también es válida y llega al mismo punto con el codo un poco más doblado. Algo parecido ocurre con el codo casi plegado cuando, con la muñeca neutra, la pinza baja de 111°, porque entonces $alpha < 8°$ y la segunda frontera queda dentro del rango del codo. En ese caso el espejo, tomado módulo 360°, vale $theta'_2 = -theta_2 - 2 alpha - 360°$. Los dos casos pueden importar cerca de los topes.
 
-Por último está la cadena recta de la sección 5.4 del paper. Si el codo cae sobre la recta hombro→objetivo, $s$ vale 0 y espejarlo no lo mueve. El forward lo deja sobre esa recta, y el backward también, salvo que el hombro salga de su rango y el recorte lo saque de ella. Si el recorte no actúa, $bold(p)_5$ deja de avanzar y la iteración corta por $eta$. Otra posición de la muñeca o de la pinza (@sec-incognitas) a veces lo destraba, porque cambia $l_2$ y, a través de $d$, la dirección de $bold(T)$. Con el objetivo a la altura del hombro y el brazo horizontal no lo destraba ninguna, porque con cualquier posición la recta es la horizontal y sus dos lados quedan dentro del rango del hombro. En la simulación, $(8, -8, 4.58)$ desde el hombro y el codo en 0° termina en «bloqueado por límites» después de probar todas las posiciones, y con el objetivo 0.1 mm más arriba se resuelve con la muñeca y la pinza neutras. Como hace falta que el codo quede exactamente sobre la recta, el caso es muy poco frecuente y no se agregó la corrección que propone el paper.
+Por último está la cadena recta de la sección 5.4 del paper. Si el codo cae sobre la recta hombro→objetivo, $s$ vale 0 y espejarlo no lo mueve. El forward lo deja sobre esa recta, y el backward también, salvo que el hombro o el codo salgan de su rango y el recorte lo saque de ella. Si el recorte no actúa, $bold(p)_5$ deja de avanzar y la iteración corta por $eta$. Otra posición de la muñeca o de la pinza (@sec-incognitas) a veces lo destraba, porque cambia $l_2$ y, a través de $d$, la dirección de $bold(T)$. Con el objetivo a la altura del hombro y el brazo horizontal lo destraba el rango del hombro: el primer forward deja el codo sobre la horizontal, detrás del hombro, y el backward lleva el hombro a 180°, fuera de su rango, que termina en 169°, así que el recorte saca el codo de la recta. En la simulación, $(8, -8, 4.58)$ desde el hombro y el codo en 0° se resuelve así con la muñeca y la pinza neutras, en tres iteraciones. Como hace falta que el codo quede exactamente sobre la recta y que ningún recorte lo saque, el caso es muy poco frecuente y no se agregó la corrección que propone el paper.
 
 #pagebreak()
 
@@ -947,9 +947,9 @@ Por último está la cadena recta de la sección 5.4 del paper. Si el codo cae s
 Siguiendo la sección 4.3 del paper, las restricciones se aplican dentro de cada iteración y no al final. A ese criterio se suma la regla del codo, que no forma parte del paper:
 
 - *Forward:* después de ubicar el codo, se aplica la regla del codo (@sec-pole).
-- *Backward:* después de ubicar el codo a $l_1$ del hombro, si la inclinación del brazo sale de su rango (hombro de $0°$ a $180°$), se usa el límite más cercano y se recalcula el codo. Después de ubicar la punta a $l_2$ del codo, si el giro relativo $theta_2 + alpha$ sale de $[-180° + alpha, alpha]$, se usa el límite más cercano y se recalcula la punta.
+- *Backward:* después de ubicar el codo a $l_1$ del hombro, si la inclinación del brazo sale de su rango (hombro de $-11°$ a $169°$), se usa el límite más cercano y se recalcula el codo. Después de ubicar la punta a $l_2$ del codo, si el giro relativo $theta_2 + alpha$ sale de $[-188° + alpha, -8° + alpha]$, se usa el límite más cercano y se recalcula la punta.
 
-El límite más cercano se mide en ángulo. Por ejemplo, un hombro en $-170°$ está a 10° del tope de 180° y a 170° del de 0°, así que se lleva a 180°.
+El límite más cercano se mide en ángulo. Por ejemplo, un hombro en $-170°$ está a 21° del tope de 169° y a 159° del de $-11°$, así que se lleva a 169°.
 
 Los límites son los que permite el firmware, se expresan en grados del servo y se convierten al modelo (@sec-convencion).
 
@@ -974,7 +974,7 @@ Se usan los tres criterios del paper, en este orden:
 
     [$k_max$ (iteraciones)],
     [20],
-    [Tope de seguridad. En la medición de la @tab-medicion el promedio es 3.1 iteraciones. Sin embargo, en la búsqueda de la @sec-incognitas una de cada doce ejecuciones que no llegan termina por este criterio, y cuatro de cada diez de ellas porque la cadena sigue deslizándose contra un tope del codo.],
+    [Tope de seguridad. En la medición de la @tab-medicion el promedio es 3.2 iteraciones. Sin embargo, en la búsqueda de la @sec-incognitas una de cada once ejecuciones que no llegan termina por este criterio, y una de cada ocho de ellas porque la cadena sigue deslizándose contra un tope del codo.],
   ),
   caption: [Parámetros de corte de la iteración.],
 )
@@ -999,19 +999,19 @@ El tercer mensaje, «bloqueado por límites», aparece cuando con alguna posici�
 
 = Qué calcula FABRIK y cómo se eligen la muñeca y la pinza <sec-incognitas>
 
-El usuario solo indica el punto $(x, y, z)$ al que tiene que llegar la pinza. Con tres coordenadas se pueden determinar tres ángulos. Por lo tanto, FABRIK calcula la base ($theta_0$, en el Paso 1), el hombro ($theta_1$) y el codo ($theta_2$). Los otros dos servos los elige el programa: la muñeca (servo 3), que gira la pinza alrededor del eje del antebrazo, y el servo 4, que es la pinza y se inclina de 0° a 180°.
+El usuario solo indica el punto $(x, y, z)$ al que tiene que llegar la pinza. Con tres coordenadas se pueden determinar tres ángulos. Por lo tanto, FABRIK calcula la base ($theta_0$, en el Paso 1), el hombro ($theta_1$) y el codo ($theta_2$). Los otros dos servos los elige el programa: la muñeca (servo 3), que gira la pinza alrededor del eje del antebrazo, y el servo 4, que es la pinza y se inclina de 4° a 184°.
 
 FABRIK necesita esos dos valores antes de iterar, porque de ellos dependen $l_2$, $alpha$ y $d$ (@tab-cadena-virtual) y, a través de $d$, también el ángulo de la base. Si tuviera que calcularlos, habría cinco incógnitas para tres ecuaciones y el resultado dependería de la pose de partida. Por esta razón, el programa los elige con una búsqueda:
-+ Prueba la muñeca en $theta_3 = 0°$ (servo en 90°) y la pinza alineada con el antebrazo.
++ Prueba la muñeca en $theta_3 = 0°$ (servo en 108°) y la pinza alineada con el antebrazo.
 + Si el objetivo queda fuera de alcance o bloqueado por los límites, o si la pose o el camino hasta ella chocan, prueba otras posiciones de la pinza de a 10°, de la más cercana a la neutra a la más lejana ($+10°$, $-10°$, $+20°$, $-20°$, y así hasta los topes).
 + Si ninguna llega, prueba cada posición de la muñeca, en el mismo orden, con todas las de la pinza.
 + Se queda con la primera posición que llega sin chocar. Si ninguna llega, el brazo no se mueve (@sec-validacion).
 
 La pinza va primero porque inclinarla corre su punta sin alejarla del plano del brazo. La muñeca va después y siempre junto con la pinza: con la pinza alineada, $bold(p)_5$ queda sobre el eje de la muñeca y girarla no lo mueve. Con la pinza inclinada, girar la muñeca corre la punta hacia un costado, y eso permite llegar a puntos a los que la base no puede apuntar, como el de la @fig-superior. Una posición con la misma cadena virtual que otra que ya falló se saltea sin iterar, como pasa con la muñeca girada y la pinza alineada.
 
-Para medir la búsqueda se usaron los mismos 2000 objetivos de la @tab-medicion, partiendo del home del firmware, sin revisar choques y sin usar la muñeca ni la pinza con las que se generó cada uno. Con la muñeca y la pinza neutras se resuelve el 82.55~%, y con la búsqueda, el 99.75~%: 205 objetivos más con la pinza inclinada y 139 con la muñeca girada y la pinza. La mediana es de 2 iteraciones por objetivo, y los pocos objetivos que necesitan muchas posiciones suben el promedio a 7.6 posiciones y 23.5 iteraciones.
+Para medir la búsqueda se usaron los mismos 2000 objetivos de la @tab-medicion, partiendo del home del firmware, sin revisar choques y sin usar la muñeca ni la pinza con las que se generó cada uno. Con la muñeca y la pinza neutras se resuelve el 81.55~%, y con la búsqueda, el 99.55~%: 219 objetivos más con la pinza inclinada y 141 con la muñeca girada y la pinza. La mediana es de 2 iteraciones por objetivo, y los pocos objetivos que necesitan muchas posiciones suben el promedio a 7.9 posiciones y 26.7 iteraciones.
 
-Por ejemplo, $(3, -3, 0)$ está sobre el piso, cerca de la base. Con la pinza alineada, dentro del plano el punto queda a 6.22~cm del hombro, cerca del alcance mínimo de la cadena virtual (5.26~cm), y desde el home FABRIK se acerca tan despacio que corta por $k_max$ con la punta a 0.52~cm y el codo en $-164.67°$, sin que los límites recorten ningún ángulo. La búsqueda lo resuelve con la pinza en 110°, a 0.47~cm, después de 4 posiciones. Quedan cinco objetivos sin resolver, todos del lado $+y$, a 3 o 4 cm del eje de la base. La base no puede apuntarles y, con el brazo inclinado hacia atrás, los límites no lo dejan llegar.
+Por ejemplo, $(3, -3, 0)$ está sobre el piso, cerca de la base. Con la pinza alineada, dentro del plano el punto queda a 6.22~cm del hombro, cerca del alcance mínimo de la cadena virtual (5.26~cm), y desde el home FABRIK se acerca tan despacio que corta por $k_max$ con la punta a 0.80~cm y el codo en $-170.78°$, sin que los límites recorten ningún ángulo. La búsqueda lo resuelve con la pinza en 140°, a 0.41~cm, después de 10 posiciones. Quedan nueve objetivos sin resolver, todos del lado $+y$, a entre 3 y 5.5 cm del eje de la base. La base no puede apuntarles y, con el brazo inclinado hacia atrás, los límites no lo dejan llegar.
 
 = Convención de ángulos y límites <sec-convencion>
 
@@ -1020,7 +1020,7 @@ Se trabaja con dos sistemas de grados:
 - *Grados del servo* ($s$, de 0 a 180°): el ángulo de cada MG90S que el firmware obtiene del ancho de pulso con las tablas de calibración de `configuracion.c`, medidas en el brazo.
 - *Grados del modelo* ($theta$): los que usan la cinemática directa, las colisiones y FABRIK.
 
-El firmware convierte de uno a otro invirtiendo el signo de la base y del codo y restando 90° a la muñeca. La implementación usa la misma conversión y expresa los límites en grados del servo (@tab-convencion).
+El firmware convierte de uno a otro con un signo y un desvío por servo, $theta_i = plus.minus s_i + "desvío"_i$. El signo es negativo en el codo y la muñeca, y los desvíos se midieron en el brazo armado. La implementación usa la misma conversión y expresa los límites en grados del servo (@tab-convencion).
 
 #figure(
   table(
@@ -1029,16 +1029,18 @@ El firmware convierte de uno a otro invirtiendo el signo de la base y del codo y
     inset: 6pt,
     fill: (_, row) => if row == 0 { luma(220) } else if calc.even(row) { luma(245) } else { white },
     table.header([*Servo*], [*Pulso en `configuracion.c`*], [*Rango del servo*], [*Conversión*], [*Rango del modelo*]),
-    [Base (0)], [550 a 2450 µs], [$0$ a $180°$], [$theta_0 = -s_0$], [$-180°$ a $0°$],
-    [Hombro (1)], [550 a 2450 µs], [$0$ a $180°$], [$theta_1 = s_1$], [$0°$ a $180°$],
-    [Codo (2)], [550 a 2500 µs], [$0$ a $180°$], [$theta_2 = -s_2$], [$-180°$ a $0°$],
-    [Muñeca (3)], [550 a 2450 µs], [$0$ a $180°$], [$theta_3 = s_3 - 90°$], [$-90°$ a $90°$],
-    [Pinza (4)], [450 a 2400 µs], [$0$ a $180°$], [$theta_4 = s_4$], [$0°$ a $180°$],
+    [Base (0)], [550 a 2450 µs], [$0$ a $180°$], [$theta_0 = s_0 - 192°$], [$-192°$ a $-12°$],
+    [Hombro (1)], [550 a 2450 µs], [$0$ a $180°$], [$theta_1 = s_1 - 11°$], [$-11°$ a $169°$],
+    [Codo (2)], [550 a 2500 µs], [$0$ a $180°$], [$theta_2 = -s_2 - 8°$], [$-188°$ a $-8°$],
+    [Muñeca (3)], [550 a 2450 µs], [$0$ a $180°$], [$theta_3 = -s_3 + 108°$], [$-72°$ a $108°$],
+    [Pinza (4)], [450 a 2400 µs], [$0$ a $180°$], [$theta_4 = s_4 + 4°$], [$4°$ a $184°$],
   ),
   caption: [Límites de cada servo según `configuracion.c` y conversión a ángulos del modelo.],
 ) <tab-convencion>
 
-Los rangos son los que permite el firmware. Las tablas de calibración de `configuracion.c` se midieron en el brazo, de 45° en 45° a partir de la pose en L en que se montan los horns, con todos los servos a 1500 µs. El firmware limita el ancho de pulso de cada servo a los extremos de su tabla, y ese ancho equivale a un rango de 0° a 180° en los cinco. Para que la pinza llegue a 450 µs, la ESP32Servo se tiene que compilar con `MIN_PULSE_WIDTH` en 450 o menos, porque la del gestor de librerías no manda pulsos de menos de 500 µs.
+Los rangos son los que permite el firmware. Las tablas de calibración de `configuracion.c` se midieron en el brazo, de 45° en 45° a partir de la pose en L en que se montan los horns, con todos los servos a 1500 µs. Los desvíos de la base y el hombro se midieron con fotos del brazo en la L, y los del codo, la muñeca y la pinza, comparando el brazo con el gemelo digital de a 25 µs. Si se vuelven a montar los horns, hay que medirlos de nuevo. El firmware limita el ancho de pulso de cada servo a los extremos de su tabla, y ese ancho equivale a un rango de 0° a 180° en los cinco.
+
+Para que la pinza llegue a 450 µs, la ESP32Servo se tiene que compilar con `MIN_PULSE_WIDTH` en 450 o menos, porque la del gestor de librerías no manda pulsos de menos de 500 µs. También hay que poner `DEFAULT_TIMER_WIDTH` en 16. Con los 10 bits que trae la librería, los pulsos salen de a 19.5 µs, unos 2° en estas tablas, y el brazo avanza a saltos; con 16 bits salen de a 0.3 µs.
 
 = Versionado del modelo <sec-versionado>
 
@@ -1063,17 +1065,17 @@ El modelo pasó por las versiones de la @tab-versiones y la @fig-versiones. Los 
 
     [v1],
     [Método de bisagras: Paso 1 (plano) y FABRIK 2D, sin restricciones; chequeo de límites al final],
-    [Converge al codo abajo según la pose inicial: 38 % y 71 %],
+    [Converge al codo abajo según la pose inicial: 46 % y 71 %],
     [Descartada],
 
     [v2],
     [v1 con restricciones de hombro y codo en cada paso (sec. 4.3)],
-    [Se traba recto al chocar el límite del codo por el lado equivocado: 42 % y 74 %],
+    [Se traba contra un tope del codo cuando el recorte cae del lado equivocado: 49 % y 75 %],
     [Descartada],
 
     [v3],
     [v2 con la regla del codo (pole) en cada forward],
-    [99 % y 99 %; 3.1 iteraciones en promedio; unos 0.1 ms por objetivo en Python, según la máquina],
+    [99 % y 99 %; 3.2 iteraciones en promedio; unos 0.1 ms por objetivo en Python, según la máquina],
     [Adoptada],
   ),
   caption: [Versiones del modelo de FABRIK.],
@@ -1096,7 +1098,7 @@ Para la medición, cada objetivo se generó eligiendo al azar los cinco ángulos
   - objetivos fuera de alcance;
   - ángulos siempre dentro de rango;
   - el ejemplo $(5, -5, 7)$ como caso fijo;
-  - la búsqueda de la muñeca y la pinza, con $(3, -3, 0)$ y $(6, 1, 6)$ como casos fijos (sin revisar choques, se resuelven con la pinza en 110° y con la muñeca en 30° y la pinza en 140°);
+  - la búsqueda de la muñeca y la pinza, con $(3, -3, 0)$ y $(6, 1, 6)$ como casos fijos (sin revisar choques, se resuelven con la pinza en 140° y con la muñeca en 40° y la pinza en 170°);
   - los números de la @tab-medicion y de la @sec-incognitas.
 - La interfaz es el gemelo digital, una página web que sirve el emulador del ESP32 (`servidor.py`) con los mismos pedidos que atiende el firmware. Dibuja el brazo en 3D y permite:
   - escribir el objetivo $x, y, z$;
@@ -1112,13 +1114,13 @@ Una vez validada, la simulación en Python se portó a C (`code/firmware/`) y se
 
 Esta mejora se puede evaluar ahora que FABRIK con tres puntos está validado en la simulación.
 
-Con la muñeca en su posición neutra, el eje de la pinza queda paralelo a los del hombro y el codo, así que la pinza es una tercera bisagra dentro del plano del brazo. La cadena del plano podría pasar de tres puntos a cuatro (hombro, codo, eje de la pinza y su punta), y FABRIK calcularía la base, el hombro, el codo y la pinza, cuatro de los cinco servos. El paper hace sus pruebas con cadenas de ese tipo, con más articulaciones que coordenadas del objetivo, como la de 10 articulaciones de su Tabla 1 (@tab-paper). En animación es el uso habitual. Unreal Engine trae un nodo FABRIK @unreal_fabrik y Final IK lo incluye para Unity @final_ik. En robots industriales, en cambio, la cinemática inversa suele ser analítica o numérica, y el objetivo incluye la orientación de la herramienta @moveit_kinematics.
+Con la muñeca en su posición neutra, el eje de la pinza queda paralelo a los del hombro y el codo, así que la pinza es una tercera bisagra dentro del plano del brazo. La cadena del plano podría pasar de tres puntos a cuatro (hombro, codo, eje de la pinza y su punta), y FABRIK calcularía la base, el hombro, el codo y la pinza, cuatro de los cinco servos. El paper hace sus pruebas con cadenas de ese tipo, con más articulaciones que coordenadas del objetivo, como la de 10 articulaciones de su Tabla 1 (@tab-paper). En animación es el uso habitual: Unreal Engine trae un nodo FABRIK @unreal_fabrik y Final IK lo incluye para Unity @final_ik. En robots industriales, en cambio, la cinemática inversa suele ser analítica o numérica, y el objetivo incluye la orientación de la herramienta @moveit_kinematics.
 
 La muñeca queda afuera. Gira alrededor del eje del antebrazo y por eso no es una bisagra del plano. Al girar inclina el eje de la pinza respecto de los del hombro y el codo, y la cadena deja de ser plana. Para incluirla habría que pasar a FABRIK en 3D con la orientación de cada articulación (Algoritmo 2 del paper), y se perderían el plano, la regla del codo y el bajo costo para el ESP32, sin ganar nada cuando el objetivo es solo un punto.
 
 Con cuatro puntos aparecen problemas que con tres no existen:
 + Dentro del plano hay tres bisagras para dos coordenadas, y por eso el mismo punto tiene infinitas soluciones y FABRIK elige según la pose de partida. Un mismo objetivo podría terminar con la pinza doblada de distinta forma según de dónde venga el brazo. Se puede evitar arrancando siempre desde una pose de referencia con la pinza alineada con el antebrazo, o agregando una preferencia por la pinza recta.
-+ La regla del codo se pensó para el triángulo que forman el hombro, el codo y la punta. Con cuatro puntos el codo puede quedar del lado prohibido de otras maneras, y la pinza puede plegarse hacia atrás dentro de su rango de 0° a 180°.
++ La regla del codo se pensó para el triángulo que forman el hombro, el codo y la punta. Con cuatro puntos el codo puede quedar del lado prohibido de otras maneras, y la pinza puede plegarse hacia atrás dentro de su rango de 4° a 184°.
 + Cada bisagra con límites es otro lugar donde la cadena puede quedar trabada, como pasaba en la v2. El 99 % corresponde a la cadena de tres puntos y habría que medirlo de nuevo.
 + FABRIK puede llegar al punto con el codo casi recto y la pinza muy doblada, una pose válida pero poco natural. La búsqueda de la @sec-incognitas, en cambio, deja la pinza recta siempre que puede.
 
@@ -1132,8 +1134,8 @@ El punto extra no cambia el costo de forma apreciable. Para decidir, las dos opc
 + El método para bisagras del paper (sección 4.3, Fig. 7) se adapta a esa estructura. Se elige el plano vertical del brazo y se itera FABRIK en 2D, con forward, backward y los tres criterios de corte.
 + Dentro del plano aparece el problema del codo abajo, en el que FABRIK converge a la solución espejo que este brazo no puede hacer. Ajustar los ángulos al final o aplicar los límites en cada paso, por sí solos, no lo resuelven.
 + La técnica _pole_ de Blender y Maya resuelve esta ambigüedad. En nuestro brazo se traduce en espejar el codo respecto de la recta hombro→objetivo cuando cae del lado prohibido; como el espejo conserva las distancias, no altera el funcionamiento de FABRIK.
-+ Con restricciones en cada paso y la regla del codo (v3), la simulación resuelve el 99 % de los objetivos alcanzables partiendo de la pose cero, con 3.1 iteraciones en promedio.
-+ El usuario solo indica el punto. La muñeca y la pinza las elige una búsqueda que empieza en su posición neutra y prueba otras de a 10°, primero en la pinza y después en la muñeca junto con la pinza. Sin revisar choques, la búsqueda resuelve el 99.75 % de los objetivos de la prueba, contra el 82.55 % con la muñeca y la pinza siempre neutras.
++ Con restricciones en cada paso y la regla del codo (v3), la simulación resuelve el 99 % de los objetivos alcanzables partiendo de la pose cero, con 3.2 iteraciones en promedio.
++ El usuario solo indica el punto. La muñeca y la pinza las elige una búsqueda que empieza en su posición neutra y prueba otras de a 10°, primero en la pinza y después en la muñeca junto con la pinza. Sin revisar choques, la búsqueda resuelve el 99.55 % de los objetivos de la prueba, contra el 81.55 % con la muñeca y la pinza siempre neutras.
 
 #pagebreak()
 #bibliography("referencias.bib", title: "Referencias", style: "ieee")

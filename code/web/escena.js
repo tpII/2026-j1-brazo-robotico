@@ -1,8 +1,8 @@
 /**
  * @file La escena 3D: cámara, luces, piso, bucle de dibujo y marca del objetivo.
  *
- * Las dos primeras funciones vienen de la página del grupo J5 (2025). La escena usa las
- * coordenadas del robot, con z hacia arriba.
+ * Las dos primeras funciones vienen de la página del grupo J5. La escena usa las
+ * coordenadas del brazo, con z hacia arriba.
  */
 
 /**
@@ -30,7 +30,7 @@ function crearEscena(contenedor) {
     new THREE.PlaneGeometry(50, 50),
     new THREE.MeshStandardMaterial({ color: 0x272c33, roughness: 0.95 }),
   );
-  piso.position.z = -0.01; // apenas debajo de la grilla, para que no se mezclen
+  piso.position.z = -0.01; // debajo de la grilla, para que no se mezclen
   escena.add(piso);
   return { escena, camara, renderer };
 }
@@ -48,10 +48,10 @@ function dibujarSiempre({ escena, camara, renderer }, antes = () => {}) {
   });
 }
 
-// Para abajo es implementado por el grupo J1.
+// Para abajo es implementado por J1.
 
 /**
- * Controles de órbita: arrastrar gira la vista, la rueda la acerca y el botón derecho la corre.
+ * Controles de órbita: arrastrar gira la vista, la ruedita la acerca y el botón derecho la corre.
  *
  * @param {THREE.Camera} camara
  * @param {HTMLCanvasElement} lienzo

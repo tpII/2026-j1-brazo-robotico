@@ -6,7 +6,8 @@
 - La mesa se revisa con las esferas de los eslabones 1 a 3, que la tocan si z <= r + PLANO_PISO_Z,
   y con las 8 esquinas de la caja de la pala, que la tocan si z <= PLANO_PISO_Z. La pala es una
   bandeja plana: con sus esferas no podría acostarse cerca de la mesa.
-En C va a colisiones.c. Implementación J1.
+En C es colisiones.c.
+Implementación J1.
 """
 from dataclasses import dataclass
 

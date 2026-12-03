@@ -1,12 +1,13 @@
-/*
- * FABRIK v3: la versión final.
+/**
+ * @file
+ * @brief FABRIK v3: la versión final.
  *
  * En el plano del brazo, cada iteración hace:
  * 1. forward: p5 sobre el objetivo y el codo a l2 de p5;
  * 2. regla del codo (pole): si el codo quedó del lado prohibido de la recta hombro -> objetivo,
  *    se lo espeja respecto de esa recta;
  * 3. backward: el codo a l1 del hombro, con el hombro recortado a su rango, y la punta a l2
- *    del codo, con el giro relativo theta2 + alpha recortado a [-180° + alpha, alpha].
+ *    del codo, con el giro relativo theta2 + alpha recortado al rango del codo más alpha.
  * Corta por epsilon (llegó), por eta (p5 dejó de moverse) o por k_max, en ese orden.
  *
  * En la simulación es fabrik.py. Implementación J1.
@@ -17,7 +18,6 @@
 #include <stdlib.h> // Para malloc
 
 Ejecucion iterar(Vector2D T, CadenaVirtual cadena, double theta1_ini, double theta2_ini, bool traza) {
-    /* Paso 2: itera en el plano desde la pose (theta1, theta2) hasta el objetivo T. */
     double rangos[3][2];
     rangos_fabrik(rangos);
     double lo_hombro = rangos[1][0], hi_hombro = rangos[1][1];
@@ -95,6 +95,5 @@ Ejecucion iterar(Vector2D T, CadenaVirtual cadena, double theta1_ini, double the
 }
 
 Solucion resolver(const Vector3D objetivo, double theta3, double theta4, double theta1_ini, double theta2_ini) {
-    /* Pasos 0 a 3 y control final con la muñeca y la pinza dadas, probando los planos en orden. */
     return resolver_planos(iterar, objetivo, theta3, theta4, theta1_ini, theta2_ini);
 }

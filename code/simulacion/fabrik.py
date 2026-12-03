@@ -5,9 +5,10 @@ En el plano del brazo, cada iteración hace:
 2. regla del codo (pole): si el codo quedó del lado prohibido de la recta hombro -> objetivo,
    se lo espeja respecto de esa recta;
 3. backward: el codo a l1 del hombro, con el hombro recortado a su rango, y la punta a l2
-   del codo, con el giro relativo theta2 + alpha recortado a [-180° + alpha, alpha].
+   del codo, con el giro relativo theta2 + alpha recortado al rango del codo más alpha.
 Corta por epsilon (llegó), por eta (p5 dejó de moverse) o por k_max, en ese orden.
-En C va a fabrik.c. Implementación J1.
+En C es fabrik.c.
+Implementación J1.
 """
 import numpy as np
 

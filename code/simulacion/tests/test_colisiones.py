@@ -1,4 +1,7 @@
-"""colisiones.py: pares de la matriz, tope del codo y mesa, con las esferas de 1.5 cm."""
+"""colisiones.py: pares de la matriz, tope del codo y mesa, con las esferas de 1.5 cm.
+
+Implementación J1.
+"""
 import math
 import unittest
 
@@ -10,6 +13,14 @@ import servos
 
 
 def _resumen(pose):
+    """Los campos de la Colision de una pose, para compararlos de una vez.
+
+    Args:
+        pose: los cinco ángulos del modelo, en grados.
+
+    Returns:
+        La tupla (hay_choque, pares, esferas, piso).
+    """
     col = colisiones.detectar_colisiones(pose)
     return col.hay_choque, col.pares, col.esferas, col.piso
 

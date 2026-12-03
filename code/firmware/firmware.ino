@@ -4,8 +4,8 @@
 #include <WiFi.h>
 
 // --- CONFIGURACIÓN DE RED ---
-const char *ssid = "Guest@Home";
-const char *password = "anatipica";
+const char *ssid = "Ingrese el nombre de su red";
+const char *password = "Contraseña de su red";
 
 // Objeto del Servidor en el puerto 80
 WebServer server(80);
@@ -41,32 +41,48 @@ SET_LOOP_TASK_STACK_SIZE(16 * 1024);
 #error "Hace falta el core del ESP32 2.0.0 o más nuevo, para darle 16 KB de pila a loop()"
 #endif
 
-// El estado del brazo: la pose, el movimiento y la última búsqueda.
+/** @brief El estado del brazo: la pose, el movimiento y la última búsqueda. */
 Centralizador centralizador;
 
-// La telemetría de /data, que se arma en cada pedido.
+/** @brief La telemetría de /data, que se arma en cada pedido. */
 char telemetria_json[16384];
 
-// Cuándo se dio el último paso del movimiento (ms).
+/** @brief Cuándo se dio el último paso del movimiento (ms). */
 unsigned long ultimo_paso = 0;
 
+/**
+ * @brief Manda un JSON con Access-Control-Allow-Origin, como hacía J5 en /data.
+ *
+ * La página se abre desde la compu, que es otra dirección, y sin ese permiso el navegador no la
+ * deja leer la respuesta.
+ *
+ * @param codigo El código HTTP.
+ * @param json El texto del JSON.
+ */
 void responder_json(int codigo, const char *json) {
-  /* Manda un JSON con Access-Control-Allow-Origin, como hacía J5 en /data: la
-     página se abre desde la compu, que es otra dirección, y sin ese permiso el
-     navegador no la deja leer la respuesta. */
   server.sendHeader("Access-Control-Allow-Origin", "*");
   server.send(codigo, "application/json", json);
 }
 
+/**
+ * @brief Responde 400 con el motivo del rechazo.
+ *
+ * @param mensaje El motivo, que va en el campo error del JSON.
+ */
 void responder_error(const char *mensaje) {
-  /* Responde 400 con el motivo del rechazo. */
   char json[160];
   snprintf(json, sizeof(json), "{\"error\": \"%s\"}", mensaje);
   responder_json(400, json);
 }
 
+/**
+ * @brief Lee un número de un campo del formulario.
+ *
+ * @param texto El valor del campo.
+ * @param[out] valor Donde se escribe el número.
+ * @return true si el campo es un número.
+ */
 bool leer_numero(const String &texto, double *valor) {
-  /* Lee un número de un campo del formulario; false si no es un número. */
   const char *inicio = texto.c_str();
   char *fin;
   *valor = strtod(inicio, &fin);
@@ -76,8 +92,12 @@ bool leer_numero(const String &texto, double *valor) {
   return fin != inicio && *fin == '\0';
 }
 
+/**
+ * @brief GET /data: la telemetría.
+ *
+ * Si no entra en telemetria_json, responde 500.
+ */
 void manejar_data() {
-  /* GET /data: la telemetría. */
   if (telemetria(&centralizador, telemetria_json, sizeof(telemetria_json)) >=
       sizeof(telemetria_json)) {
     responder_json(
@@ -87,8 +107,8 @@ void manejar_data() {
   responder_json(200, telemetria_json);
 }
 
+/** @brief POST /set con x, y y z (400 si faltan o no son válidos). */
 void manejar_set() {
-  /* POST /set con x, y y z (400 si faltan o no son válidos). */
   if (!server.hasArg("x") || !server.hasArg("y") || !server.hasArg("z")) {
     responder_error("Faltan los campos x, y o z.");
     return;
@@ -110,8 +130,8 @@ void manejar_set() {
   responder_json(200, respuesta);
 }
 
+/** @brief POST /detener: frena el brazo. */
 void manejar_detener() {
-  /* POST /detener: frena el brazo. */
   detener(&centralizador);
   char respuesta[64];
   snprintf(respuesta, sizeof(respuesta), "{\"estado\": \"%s\"}",
@@ -119,8 +139,8 @@ void manejar_detener() {
   responder_json(200, respuesta);
 }
 
+/** @brief POST /home: vuelve al home, si el camino no choca. */
 void manejar_home() {
-  /* POST /home: vuelve al home, si el camino no choca. */
   char respuesta[128];
   const char *error = pedir_home(&centralizador, respuesta, sizeof(respuesta));
   if (error != NULL) {
@@ -131,8 +151,8 @@ void manejar_home() {
   responder_json(200, respuesta);
 }
 
+/** @brief Le manda a cada servo el pulso del centralizador, si cambió. */
 void mover_servos() {
-  /* Le manda a cada servo el pulso del centralizador, si cambió. */
   for (int i = 0; i < SERVO_COUNT; i++) {
     if (centralizador.pulsos[i] != currentPulse[i]) {
       servos[i].writeMicroseconds(centralizador.pulsos[i]);
@@ -141,8 +161,8 @@ void mover_servos() {
   }
 }
 
+/** @brief Lleva los servos a los pulsos del home de configuracion.c, de a uno. */
 void ir_a_home() {
-  /* Lleva los servos a los pulsos del home de configuracion.c, de a uno. */
   for (int i = 0; i < SERVO_COUNT; i++) {
     servos[i].writeMicroseconds(SERVO_HOME_US[i]);
     currentPulse[i] = SERVO_HOME_US[i];
@@ -153,6 +173,7 @@ void ir_a_home() {
 
 // ================== SETUP ==================
 
+/** @brief Conecta el WiFi, arranca el servidor web y lleva los servos al home. */
 void setup() {
   // Desactivar detector de caídas de tensión (brownout) para soportar
   // los picos de corriente de los 5 servos metálicos MG90S
@@ -174,6 +195,8 @@ void setup() {
     Serial.print(".");
   }
   Serial.println("\nWiFi conectado.");
+  // Sin el ahorro de energía del WiFi la placa contesta en pocos ms y no cada vez que despierta la radio.
+  WiFi.setSleep(false);
   Serial.print("IP del servidor: ");
   Serial.println(WiFi.localIP());
 
@@ -208,6 +231,7 @@ void setup() {
 
 // ================== LOOP ==================
 
+/** @brief Atiende la web y da un paso del movimiento cada DT. */
 void loop() {
   // Atiende un pedido de la web, si hay uno.
   server.handleClient();

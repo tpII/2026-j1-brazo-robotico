@@ -1,7 +1,7 @@
 """FABRIK v1: método de bisagras sin restricciones, con chequeo de límites al final.
 
-Descartada: según la pose inicial converge con el codo abajo. Con espejo_final=True es la variante que espeja el codo una
-sola vez, al final.
+Descartada: según la pose inicial converge con el codo abajo. Con espejo_final=True es la variante
+que espeja el codo una sola vez, al final.
 Implementación J1.
 """
 import numpy as np

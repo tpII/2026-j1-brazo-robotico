@@ -7,12 +7,12 @@ Tabla 1: posición y eje de giro de cada articulación en la pose cero (cm)
   p5: [13.43, -0.5, 0.25]  eje: ---
 
 Sección 2.2: home del firmware
-  pulsos: [550, 2006, 1199, 1550, 450] µs
-  ángulos del modelo: [0.0, 140.04, -114.6273, 4.5, 0.0]
+  pulsos: [1647, 2006, 1199, 1655, 450] µs
+  ángulos del modelo: [-89.9727, 129.04, -122.6273, 4.05, 4.0]
 
 Tabla 9: pulsos de configuracion.c, rango del servo y rango del modelo (grados)
-  Base    550 a 2450 µs | servo (0.0, 180.0) | modelo (-180.0, 0.0)
-  Hombro  550 a 2450 µs | servo (0.0, 180.0) | modelo (0.0, 180.0)
-  Codo    550 a 2500 µs | servo (0.0, 180.0) | modelo (-180.0, 0.0)
-  Muñeca  550 a 2450 µs | servo (0.0, 180.0) | modelo (-90.0, 90.0)
-  Pinza   450 a 2400 µs | servo (0.0, 180.0) | modelo (0.0, 180.0)
+  Base    550 a 2450 µs | servo (0.0, 180.0) | modelo (-192.0, -12.0)
+  Hombro  550 a 2450 µs | servo (0.0, 180.0) | modelo (-11.0, 169.0)
+  Codo    550 a 2500 µs | servo (0.0, 180.0) | modelo (-188.0, -8.0)
+  Muñeca  550 a 2450 µs | servo (0.0, 180.0) | modelo (-72.0, 108.0)
+  Pinza   450 a 2400 µs | servo (0.0, 180.0) | modelo (4.0, 184.0)

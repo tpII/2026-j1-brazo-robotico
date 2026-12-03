@@ -3,6 +3,7 @@
 Cada versión se corre con la muñeca y la pinza con las que se generó el objetivo, desde la pose
 cero (theta1 = theta2 = 0) y desde una pose al azar. Un objetivo está resuelto si el control final lo
 acepta: error <= 0.5 cm, ángulos en rango y p5 a 0.5 cm o menos. El tiempo depende de la máquina.
+Implementación J1.
 """
 import time
 

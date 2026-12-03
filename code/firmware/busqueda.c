@@ -1,5 +1,6 @@
-/*
- * La búsqueda de la muñeca y la pinza.
+/**
+ * @file
+ * @brief La búsqueda de la muñeca y la pinza.
  *
  * El usuario solo da el punto. FABRIK v3 calcula la base, el hombro y el codo, y la búsqueda elige
  * la muñeca y la pinza: primero la posición neutra, después las de la pinza con la muñeca neutra y
@@ -27,39 +28,50 @@
 #include <string.h> // Para memcpy
 #include <time.h>   // Para clock
 
-// Cuántos valores de la muñeca o de la pinza se prueban como máximo: con pasos de 10 grados, un
-// rango de 360 da 37.
+/**
+ * @brief Cuántos valores de la muñeca o de la pinza se prueban como máximo: con pasos de 10 grados, un
+ * rango de 360 da 37.
+ */
 #define MAX_VALORES 37
 
-// Una cadena que llegó pero chocaba, con sus poses válidas: una por plano, dos como máximo.
+/** @brief Una cadena que llegó pero chocaba, con sus poses válidas: una por plano, dos como máximo. */
 typedef struct {
     CadenaVirtual cadena;
-    int n;                 // cuántas poses válidas hay
-    double angulos[2][5];  // las poses
-    double error[2];       // el error de cada una (cm)
-    int iteraciones[2];    // las iteraciones de cada una
+    int n;                 ///< cuántas poses válidas hay
+    double angulos[2][5];  ///< las poses
+    double error[2];       ///< el error de cada una (cm)
+    int iteraciones[2];    ///< las iteraciones de cada una
 } Chocada;
 
-// Lo que lleva la búsqueda mientras prueba las posiciones.
+/** @brief Lo que lleva la búsqueda mientras prueba las posiciones. */
 typedef struct {
-    const double *objetivo;   // el punto (x, y, z) en cm
-    const double *actual;     // la pose donde está el brazo
+    const double *objetivo;   ///< el punto (x, y, z) en cm
+    const double *actual;     ///< la pose donde está el brazo
     bool revisar_colisiones;
-    Resultado resultado;      // con los contadores hasta ahora
-    CadenaVirtual *fallidas;  // las cadenas que no llegaron, por alcance o por límites
+    Resultado resultado;      ///< con los contadores hasta ahora
+    CadenaVirtual *fallidas;  ///< las cadenas que no llegaron, por alcance o por límites
     int n_fallidas;
-    Chocada *chocadas;        // las cadenas que llegaron pero chocaban
+    Chocada *chocadas;        ///< las cadenas que llegaron pero chocaban
     int n_chocadas;
-    bool hay_mejor;           // si ya se iteró en algún plano
-    double mejor_error;       // el error de la iteración de menor error de todas
-    double mejor_pose[5];     // la pose de esa iteración
-    bool paso0;               // si alguna posición pasó el Paso 0 en algún plano
-    bool hay_silueta;         // si ya hubo una pose válida que chocaba
-    Silueta primera_silueta;  // la primera pose válida que chocaba (o el primer paso que chocaba)
+    bool hay_mejor;           ///< si ya se iteró en algún plano
+    double mejor_error;       ///< el error de la iteración de menor error de todas
+    double mejor_pose[5];     ///< la pose de esa iteración
+    bool paso0;               ///< si alguna posición pasó el Paso 0 en algún plano
+    bool hay_silueta;         ///< si ya hubo una pose válida que chocaba
+    Silueta primera_silueta;  ///< la primera pose válida que chocaba (o el primer paso que chocaba)
 } Busqueda;
 
+/**
+ * @brief Los valores alrededor de la posición neutra, de a PASO_BUSQUEDA grados.
+ *
+ * @param neutra La posición neutra, en grados del modelo.
+ * @param rango El rango (mínimo, máximo) del servo, en grados del modelo.
+ * @param[out] valores Donde se escriben neutra + paso, neutra - paso, neutra + 2*paso, ... sin salir
+ *     del rango.
+ * @param maximo Cuántos valores entran en valores.
+ * @return Cuántos valores se escribieron.
+ */
 static int alrededor(double neutra, const double rango[2], double valores[], int maximo) {
-    /* Los valores alrededor de la posición neutra, de a PASO_BUSQUEDA grados. */
     double lo = rango[0], hi = rango[1];
     int n = 0;
     for (int k = 1; neutra + k * PASO_BUSQUEDA <= hi + 1e-9 || neutra - k * PASO_BUSQUEDA >= lo - 1e-9; k++) {
@@ -73,13 +85,28 @@ static int alrededor(double neutra, const double rango[2], double valores[], int
     return n;
 }
 
+/**
+ * @brief Si dos cadenas virtuales tienen el mismo l2, alpha y d.
+ *
+ * @param a Una CadenaVirtual.
+ * @param b La otra CadenaVirtual.
+ * @return true si las tres medidas coinciden.
+ */
 static bool misma_cadena(CadenaVirtual a, CadenaVirtual b) {
-    /* Si dos cadenas virtuales tienen el mismo l2, alpha y d. */
     return fabs(a.l2 - b.l2) < 1e-9 && fabs(a.alfa - b.alfa) < 1e-9 && fabs(a.d - b.d) < 1e-9;
 }
 
+/**
+ * @brief Revisa los choques de una pose y del camino hasta ella.
+ *
+ * @param pose La pose válida que se quiere aceptar.
+ * @param actual La pose donde está el brazo.
+ * @param[out] silueta Donde se escribe la pose o el paso que choca, si alguno choca.
+ * @param[out] trayectoria Donde se escribe el camino si ninguno choca; sus pasos se liberan con free.
+ * @return true si ni la pose ni el camino chocan. Si no hubo memoria para los pasos, false, con la
+ *     pose como silueta.
+ */
 static bool revisar(const double pose[5], const double actual[5], Silueta *silueta, Trayectoria *trayectoria) {
-    /* Revisa los choques de una pose y del camino hasta ella; devuelve true si ninguno choca. */
     Colision choque = detectar_colisiones(pose);
     if (choque.hay_choque) {
         memcpy(silueta->angulos, pose, sizeof(silueta->angulos));
@@ -100,8 +127,16 @@ static bool revisar(const double pose[5], const double actual[5], Silueta *silue
     return false;
 }
 
+/**
+ * @brief Revisa los choques de una pose válida; si se acepta, deja su trayectoria en el resultado.
+ *
+ * Si choca y es la primera pose que choca, queda como silueta de «colision».
+ *
+ * @param b La búsqueda en curso.
+ * @param pose La pose válida.
+ * @return true si se acepta.
+ */
 static bool aceptar(Busqueda *b, const double pose[5]) {
-    /* Revisa los choques de una pose válida; si se acepta, deja su trayectoria en el resultado. */
     Silueta silueta;
     Trayectoria trayectoria;
     if (revisar(pose, b->actual, &silueta, &trayectoria)) {
@@ -116,16 +151,34 @@ static bool aceptar(Busqueda *b, const double pose[5]) {
     return false;
 }
 
+/**
+ * @brief Anota la pose que llega.
+ *
+ * @param r El Resultado de la búsqueda.
+ * @param pose La pose que llega.
+ * @param error Su distancia al objetivo (cm).
+ * @param iteraciones Las iteraciones de la ejecución que la dio.
+ */
 static void llegar(Resultado *r, const double pose[5], double error, int iteraciones) {
-    /* Anota la pose que llega. */
     r->estado = "ok";
     memcpy(r->angulos, pose, sizeof(r->angulos));
     r->error = error;
     r->iteraciones = iteraciones;
 }
 
+/**
+ * @brief Prueba una posición de la muñeca y la pinza en los planos candidatos.
+ *
+ * Si la cadena virtual es la misma que la de una posición que ya falló, se saltea sin contarla; si es
+ * la misma que la de una que llegó pero chocaba, reusa sus ángulos con esta muñeca y esta pinza.
+ *
+ * @param b La búsqueda en curso.
+ * @param theta3 Ángulo de la muñeca (grados del modelo).
+ * @param theta4 Ángulo de la pinza (grados del modelo).
+ * @return true si llega (sin chocar, cuando se revisan los choques); entonces la pose ya está en el
+ *     resultado.
+ */
 static bool probar_posicion(Busqueda *b, double theta3, double theta4) {
-    /* Prueba una posición de la muñeca y la pinza; devuelve true si llega sin chocar. */
     CadenaVirtual cadena = cadena_virtual(theta3, theta4);
     for (int k = 0; k < b->n_fallidas; k++) {
         if (misma_cadena(cadena, b->fallidas[k])) {
@@ -201,7 +254,6 @@ static bool probar_posicion(Busqueda *b, double theta3, double theta4) {
 }
 
 Resultado buscar(const Vector3D objetivo, const double actual[5], bool revisar_colisiones) {
-    /* Busca una pose que llegue al objetivo desde la pose actual, en una sola llamada. */
     clock_t comienzo = clock();
     Busqueda b = {.objetivo = objetivo, .actual = actual, .revisar_colisiones = revisar_colisiones,
                   .resultado = {.angulos = {NAN, NAN, NAN, NAN, NAN}, .error = NAN}};

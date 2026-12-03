@@ -2,6 +2,7 @@
 
 Para cada eslabón i: M = M_acum * (Rfix_i * Rz(theta_i)) y después M_acum = M * T(SALTO_i).
 A diferencia del C, también devuelve los ejes de giro de los servos.
+Implementación J1.
 """
 from dataclasses import dataclass
 

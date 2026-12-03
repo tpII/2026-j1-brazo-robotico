@@ -1,6 +1,6 @@
 """FABRIK v2: v1 con los límites del hombro y del codo en cada paso, sin regla del codo.
 
-Descartada: si el codo choca contra su límite por el lado equivocado, la cadena queda trabada y recta.
+Descartada: si el recorte del codo cae del lado equivocado, la cadena queda trabada contra un tope.
 Implementación J1.
 """
 import numpy as np

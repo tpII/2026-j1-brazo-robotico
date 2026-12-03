@@ -1,4 +1,7 @@
-"""busqueda.py: muñeca y pinza, planos, silueta y resultado."""
+"""busqueda.py: muñeca y pinza, planos, silueta y resultado.
+
+Implementación J1.
+"""
 import unittest
 
 import numpy as np
@@ -13,47 +16,55 @@ HOME = servos.home_modelo()
 ESTADOS = {"ok", "fuera_de_alcance", "bloqueado_por_limites", "colision"}
 OBJETIVOS = experimentos.objetivos_medicion()
 # Índices de OBJETIVOS hallados recorriéndolos en orden con la búsqueda.
-INDICE_RESCATADO = 7   # el primero cuya primera solución choca, pero otra pose válida no
-INDICE_COLISION = 2    # el primero en que todas sus poses válidas chocan
+INDICE_RESCATADO = 3   # el primero cuya primera solución choca, pero otra pose válida no
+INDICE_COLISION = 1    # el primero en que todas sus poses válidas chocan
 # Extremos libres y camino que choca (tests/test_trayectoria.py).
 PAR_QUE_CHOCA = ((-90.0, 40.0, -100.0, -90.0, 0.0), (-90.0, 40.0, -100.0, -90.0, 180.0))
 
 
 def _choca(pose):
+    """Si una pose choca.
+
+    Args:
+        pose: los cinco ángulos del modelo, en grados.
+
+    Returns:
+        True si choca entre eslabones o contra la mesa.
+    """
     return colisiones.detectar_colisiones(pose).hay_choque
 
 
 class TestBusquedaSinChoques(unittest.TestCase):
     """La búsqueda sin revisar choques, el modo con el que se midieron los informes."""
     def test_posiciones(self):
-        """Las 361 posiciones en orden: la neutra, la pinza de a 10° y después cada muñeca con cada pinza."""
+        """Las 324 posiciones en orden: la neutra, la pinza de a 10° y después cada muñeca con cada pinza."""
         p = busqueda.posiciones_busqueda()
-        self.assertEqual(len(p), 361)
+        self.assertEqual(len(p), 324)
         self.assertEqual(p[:3], [(0.0, 90.0), (0.0, 100.0), (0.0, 80.0)])
-        self.assertEqual(p[17:22], [(0.0, 180.0), (0.0, 0.0), (10.0, 90.0), (10.0, 100.0), (10.0, 80.0)])
-        self.assertEqual(p[37:39], [(10.0, 0.0), (-10.0, 90.0)])
-        self.assertEqual(p[-1], (-90.0, 0.0))
+        self.assertEqual(p[16:21], [(0.0, 10.0), (0.0, 180.0), (10.0, 90.0), (10.0, 100.0), (10.0, 80.0)])
+        self.assertEqual(p[35:37], [(10.0, 180.0), (-10.0, 90.0)])
+        self.assertEqual(p[-1], (100.0, 180.0))
 
     def test_muneca_con_la_pinza(self):
         """Del lado +y la base no apunta al objetivo: llega con la muñeca girada y la pinza inclinada."""
         r = busqueda.buscar(np.array([6.0, 1.0, 6.0]), HOME, revisar_colisiones=False)
         self.assertEqual(r.estado, "ok")
-        self.assertEqual(r.angulos[3:], (30.0, 140.0))
+        self.assertEqual(r.angulos[3:], (40.0, 170.0))
         self.assertLessEqual(r.error, 0.5)
 
     def test_ejemplo_3_3_0(self):
-        """(3, -3, 0) está sobre el piso, cerca de la base; se resuelve con la pinza en 110°, a 0.47 cm."""
+        """(3, -3, 0) está sobre el piso, cerca de la base; se resuelve con la pinza en 140°, a 0.41 cm."""
         r = busqueda.buscar(np.array([3.0, -3.0, 0.0]), HOME, revisar_colisiones=False)
-        self.assertEqual((r.estado, r.posiciones, r.iteraciones), ("ok", 4, 20))
-        np.testing.assert_allclose(r.angulos, [-38.23, 95.21, -168.84, 0.0, 110.0], atol=0.005)
-        self.assertAlmostEqual(r.error, 0.47, delta=0.005)
+        self.assertEqual((r.estado, r.posiciones, r.iteraciones), ("ok", 10, 18))
+        np.testing.assert_allclose(r.angulos, [-38.23, 74.58, -169.47, 0.0, 140.0], atol=0.005)
+        self.assertAlmostEqual(r.error, 0.41, delta=0.005)
 
     def test_bloqueado_5_5_7(self):
         """La silueta es la iteración de menor error de todas."""
         r = busqueda.buscar(np.array([5.0, 5.0, 7.0]), HOME, revisar_colisiones=False)
         self.assertEqual(r.estado, "bloqueado_por_limites")
-        self.assertAlmostEqual(r.silueta.error, 4.528, delta=0.0005)
-        np.testing.assert_allclose(r.silueta.angulos, [-178.08, 180.0, -114.16, 90.0, 0.0], atol=0.005)
+        self.assertAlmostEqual(r.silueta.error, 2.1395, delta=0.0005)
+        np.testing.assert_allclose(r.silueta.angulos, [-145.20, -11.0, -184.42, 90.0, 80.0], atol=0.005)
 
     def test_fuera_de_alcance(self):
         """La silueta es la cadena estirada con la muñeca y la pinza neutras."""

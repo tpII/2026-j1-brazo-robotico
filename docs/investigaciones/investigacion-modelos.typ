@@ -38,7 +38,7 @@
 
 = Introducción
 
-En este documento de investigación se recopila la fundamentación teórica, comparación de algoritmos y decisiones de diseño correspondientes a los hitos *H1.2* (Cinemática inversa iterativa) y *H1.3* (Modelo de esferas para detección de autocolisiones) del proyecto J1.
+En este documento se recopilan la fundamentación teórica, la comparación de algoritmos y las decisiones de diseño de los hitos H1.2 (cinemática inversa iterativa) y H1.3 (modelo de esferas para detección de autocolisiones) del proyecto J1.
 
 A lo largo del informe se referencia lo que el grupo J5 del año 2025 implementó en su proyecto @grupo_j5_2025, para establecer qué se hereda directamente, qué se modifica y qué es nuevo en nuestro proyecto.
 
@@ -46,7 +46,7 @@ A lo largo del informe se referencia lo que el grupo J5 del año 2025 implement�
 
 Antes de avanzar con modelos nuevos, se mencionan los modelos implementados por el grupo anterior @grupo_j5_2025.
 
-== Cinemática Directa (FK) - Implementada en 2025
+== Cinemática directa (FK), implementada en 2025
 
 El grupo J5 modeló la cinemática directa con matrices homogéneas de rotación y traslación que se aplican en cadena. La implementación en C resultante construye cada matriz $T_(i-1)^i$ combinando una rotación de corrección de montaje ($R_"fix"$), la rotación del servo y la traslación del eslabón.
 
@@ -54,26 +54,26 @@ La cadena cinemática del brazo de 5 grados de libertad se modela como:
 
 $ T_"total" = T_0^1 dot.op T_1^2 dot.op T_2^3 dot.op T_3^4 dot.op T_4^5 $
 
-La secuencia de ejes de rotación es *Z-Y-Y-X-Y* para los servos 0 a 4. Cada $R_"fix"$ alinea el eje físico del servo con el eje $Z$ matemático para que todas las rotaciones se expresen uniformemente.
+La secuencia de ejes de rotación es Z-Y-Y-X-Y para los servos 0 a 4. Cada $R_"fix"$ alinea el eje físico del servo con el eje $Z$ matemático para que todas las rotaciones se expresen uniformemente.
 
-Esta implementación fue codificada en C (`cinematica.c`, `algebra_lineal.c`, `numpy.c`) para el ESP32 y replicada en Python (`cinematica.py`, `algebra_lineal.py`) para simulación.
+Esta implementación se programó en C (`cinematica.c`, `algebra_lineal.c`, `numpy.c`) para el ESP32 y se replicó en Python (`cinematica.py`, `algebra_lineal.py`) para la simulación.
 
 Se hereda para el proyecto 2026 sin modificaciones en la lógica de cinemática directa.
 
-== Cinemática Inversa (IK) - No implementada en 2025
+== Cinemática inversa (IK), no implementada en 2025
 
-El proyecto del 2025 *no implementó cinemática inversa*. El brazo se controlaba exclusivamente mediante un potenciómetro analógico y botones pulsadores: el operador seleccionaba un servo y lo rotaba manualmente. El sistema verificaba colisiones con cada pose resultante, pero no existía la posibilidad de enviar un destino $(X, Y, Z)$ y que el sistema calculara automáticamente los ángulos necesarios.
+El proyecto del 2025 no implementó cinemática inversa. El brazo se controlaba solo con un potenciómetro analógico y botones pulsadores: el operador elegía un servo y lo giraba a mano. El sistema verificaba colisiones en cada pose resultante, pero no se podía enviar un destino $(X, Y, Z)$ para que el sistema calculara automáticamente los ángulos necesarios.
 
 La cinemática inversa se implementa en nuestro proyecto 2026.
 
-== Detección de Autocolisiones - Implementada en 2025
+== Detección de autocolisiones, implementada en 2025
 
-El grupo J5 implementó un sistema de detección de autocolisiones basado en *esferas delimitadoras* @grupo_j5_2025. El modelo define 9 esferas distribuidas en los 5 eslabones con radio uniforme $r = 1.0 "cm"$, verificando pares de esferas filtrados por una matriz booleana 5×5 para evitar falsos positivos entre eslabones adyacentes.
+El grupo J5 implementó un sistema de detección de autocolisiones basado en esferas delimitadoras @grupo_j5_2025. El modelo define 9 esferas distribuidas en los 5 eslabones, con radio uniforme $r = 1.0 "cm"$, y verifica solo los pares de esferas que deja pasar una matriz booleana 5×5, para evitar falsos positivos entre eslabones adyacentes.
 
-Se hereda para el proyecto 2026, con otra cantidad, tamaño y ubicación de las esferas, otros pares verificados (@sec-esferas).
+Se hereda para el proyecto 2026, con otra cantidad, otro tamaño y otra ubicación de las esferas, y con otros pares verificados (@sec-esferas).
 
 #pagebreak()
-= Cinemática Inversa Iterativa - Hito 1.2
+= Cinemática inversa iterativa (H1.2)
 
 == Definición del problema
 
@@ -85,7 +85,7 @@ tal que la evaluación de la cinemática directa resulte en dicho punto:
 
 $ "FK"(bold(theta)^*) = bold(p)^* $
 
-Para un brazo de 5 grados de libertad con geometría no esférica, la resolución analítica cerrada es altamente compleja y propensa a errores de implementación debido a la cantidad de casos y condiciones. Por esta razón, se opta por un enfoque numérico iterativo capaz de ejecutarse eficientemente en el ESP32.
+Para un brazo de 5 grados de libertad con geometría no esférica, la solución analítica cerrada es muy compleja y propensa a errores de implementación, por la cantidad de casos y condiciones. Por esta razón, se opta por un enfoque numérico iterativo capaz de ejecutarse eficientemente en el ESP32.
 
 == Algoritmos evaluados
 
@@ -118,7 +118,7 @@ Ajusta un ángulo por vez, recorriendo las articulaciones cíclicamente. Cada ar
 
 == FABRIK (Forward And Backward Reaching Inverse Kinematics)
 
-FABRIK es un algoritmo que resuelve la cinemática inversa de forma iterativa, ajustando sucesivamente las posiciones de las articulaciones para acercar el efector al objetivo. Opera con posiciones cartesianas de las articulaciones. Cada articulación se reubica sobre la recta que pasa por su posición anterior y por la nueva posición de la articulación vecina, a la distancia que fija el largo del eslabón @aristidou2011fabrik @fabrik_aristidou_web @wiki_ik_heuristic.
+FABRIK resuelve la cinemática inversa de forma iterativa: trabaja con las posiciones cartesianas de las articulaciones y las ajusta una tras otra para acercar el efector al objetivo. Cada articulación se reubica sobre la recta que pasa por su posición anterior y por la nueva posición de la articulación vecina, a la distancia que fija el largo del eslabón @aristidou2011fabrik @fabrik_aristidou_web @wiki_ik_heuristic.
 
 - *Ventajas:* Sin matrices ni derivadas, convergencia en 5-20 iteraciones, movimientos naturales. Las restricciones articulares se pueden incorporar dentro del algoritmo, en cada paso de la iteración @aristidou2011fabrik.
 - *Desventajas:* Como el resultado son posiciones, hace falta un paso final para obtener el ángulo de cada servo. Además, cada tipo de articulación (bisagra, rótula) necesita su propia forma de restringirse.
@@ -146,7 +146,7 @@ FABRIK es un algoritmo que resuelve la cinemática inversa de forma iterativa, a
 
 == Decisión: FABRIK
 
-Se selecciona *FABRIK* como algoritmo de cinemática inversa para el proyecto 2026. La decisión se tomó por los siguientes motivos:
+Se selecciona FABRIK como algoritmo de cinemática inversa para el proyecto 2026, por estos motivos:
 
 - *Sin inversión matricial:* Opera con sumas, restas y normalizaciones de vectores 3D. No necesita calcular jacobianos ni inversiones de matrices. Por lo tanto, su implementación en C es más simple y rápida que la de los métodos basados en el Jacobiano.
 - *Inmunidad a singularidades:* Al no depender de derivadas, no existe configuración del brazo que genere una matriz singular.
@@ -156,9 +156,9 @@ Se selecciona *FABRIK* como algoritmo de cinemática inversa para el proyecto 20
 
 == Formalización matemática del algoritmo
 
-Sean $bold(p)_0, bold(p)_1, ..., bold(p)_n$ las posiciones globales de las $n+1$ articulaciones, con $bold(p)_0$ siendo la base fija del brazo y $bold(p)_n$ el extremo efector. Sean $l_i = norm(bold(p)_i - bold(p)_(i-1))$ las longitudes mecánicas constantes de cada eslabón.
+Sean $bold(p)_0, bold(p)_1, ..., bold(p)_n$ las posiciones globales de las $n+1$ articulaciones, donde $bold(p)_0$ es la base fija del brazo y $bold(p)_n$, el extremo efector. Sean $l_i = norm(bold(p)_i - bold(p)_(i-1))$ las longitudes mecánicas constantes de cada eslabón.
 
-=== Paso 0 — Verificación de alcanzabilidad
+=== Paso 0: verificación de alcanzabilidad
 
 Antes de iterar, se comprueba si el objetivo está dentro del rango máximo del brazo:
 
@@ -167,7 +167,7 @@ $ norm(bold(p)^* - bold(p)_0) <= sum_(i=1)^n l_i $
 Si no se cumple, el objetivo es inalcanzable y no se ejecuta ninguna iteración.
 
 
-=== Paso 1 — Fase Forward (llevar la punta al objetivo)
+=== Paso 1: fase forward (llevar la punta al objetivo)
 
 Se coloca el efector directamente en el objetivo y se propagan las restricciones de longitud hacia la base:
 
@@ -178,7 +178,7 @@ $
 
 #pagebreak()
 
-=== Paso 2 — Fase Backward (anclar la base)
+=== Paso 2: fase backward (anclar la base)
 
 Como la base quedó desplazada, se la devuelve a su posición fija $bold(p)_"base"$ y se propagan las restricciones hacia adelante:
 
@@ -239,11 +239,11 @@ Los rangos de los servos son los que permite el firmware (`configuracion.c`). Se
     inset: 6pt,
     fill: (_, row) => if row == 0 { luma(220) } else { white },
     [*Servo*], [*Articulación*], [*Rango del servo (°)*], [*Conversión*], [*Rango del modelo (°)*],
-    [0], [Base], [0 a 180], [$theta_0 = -s_0$], [-180 a 0],
-    [1], [Hombro], [0 a 180], [$theta_1 = s_1$], [0 a 180],
-    [2], [Codo], [0 a 180], [$theta_2 = -s_2$], [-180 a 0],
-    [3], [Muñeca], [0 a 180], [$theta_3 = s_3 - 90°$], [-90 a 90],
-    [4], [Pinza], [0 a 180], [$theta_4 = s_4$], [0 a 180],
+    [0], [Base], [0 a 180], [$theta_0 = s_0 - 192°$], [-192 a -12],
+    [1], [Hombro], [0 a 180], [$theta_1 = s_1 - 11°$], [-11 a 169],
+    [2], [Codo], [0 a 180], [$theta_2 = -s_2 - 8°$], [-188 a -8],
+    [3], [Muñeca], [0 a 180], [$theta_3 = -s_3 + 108°$], [-72 a 108],
+    [4], [Pinza], [0 a 180], [$theta_4 = s_4 + 4°$], [4 a 184],
   )
 ]
 
@@ -251,20 +251,20 @@ Recortar los ángulos recién después de converger no alcanza. El recorte cambi
 
 == Aplicación de FABRIK en nuestro brazo <sec-aplicacion>
 
-Hasta aquí se describió FABRIK en su forma general. En nuestro brazo las articulaciones no son rótulas libres. La base gira alrededor del eje vertical, el hombro y el codo son bisagras de ejes paralelos, la muñeca rota sobre el eje del antebrazo y el servo de la pinza inclina hacia adelante y hacia atrás. Por esta razón, se va a aplicar una adaptación de la técnica que propone el paper para bisagras @aristidou2011fabrik. La base gira el plano vertical del brazo para que $bold(p)_5$, que queda al costado de ese plano y caiga sobre el objetivo. Dentro del plano, FABRIK resuelve el hombro y el codo en 2D, con los límites aplicados en cada paso. Si hay dos orientaciones posibles para la base, se prueba primero la que apunta hacia el objetivo. Para elegir entre las dos posiciones posibles del codo, y evitar que termine doblado hacia abajo, se agrega una regla similar al _pole_ que usan programas de animación como Blender y Maya @blender_ik_constraint @maya_rp_solver. El usuario solo indica el punto al que tiene que llegar la pinza. La muñeca y la pinza empiezan en su posición neutra y, si con ellas el punto queda fuera de alcance o bloqueado por los límites, o si la pose o el camino hasta ella chocan, el programa prueba otras posiciones de a 10°, primero en la pinza y después en la muñeca, hasta encontrar una que llegue sin chocar.
+Hasta aquí se describió FABRIK en su forma general. En nuestro brazo las articulaciones no son rótulas libres. La base gira alrededor del eje vertical, el hombro y el codo son bisagras de ejes paralelos, la muñeca rota sobre el eje del antebrazo y el servo de la pinza inclina hacia adelante y hacia atrás. Por esta razón, se va a aplicar una adaptación de la técnica que propone el paper para bisagras @aristidou2011fabrik. La base gira el plano vertical del brazo para que $bold(p)_5$, que queda al costado de ese plano, caiga sobre el objetivo. Dentro del plano, FABRIK resuelve el hombro y el codo en 2D, con los límites aplicados en cada paso. Si hay dos orientaciones posibles para la base, se prueba primero la que apunta hacia el objetivo. Para elegir entre las dos posiciones posibles del codo, y evitar que termine doblado hacia abajo, se agrega una regla similar al _pole_ que usan programas de animación como Blender y Maya @blender_ik_constraint @maya_rp_solver. El usuario solo indica el punto al que tiene que llegar la pinza. La muñeca y la pinza empiezan en su posición neutra y, si con ellas el punto queda fuera de alcance o bloqueado por los límites, o si la pose o el camino hasta ella chocan, el programa prueba otras posiciones de a 10°, primero en la pinza y después en la muñeca, hasta encontrar una que llegue sin chocar.
 
-Esta aplicación se encuentra documentada en detalle en el informe *Implementación FABRIK* (`implementacion-fabrik.pdf`).
+Esta aplicación se explica en detalle en el informe _Implementación FABRIK_ (`implementacion-fabrik.pdf`).
 
 #pagebreak()
-= Modelo de Esferas para Detección de Autocolisiones - Hito 1.3
+= Modelo de esferas para detección de autocolisiones (H1.3)
 
 == Contexto: el modelo del año anterior
 
-El grupo J5 (2025) diseñó e implementó un sistema de detección de autocolisiones basado en *esferas delimitadoras* @grupo_j5_2025. El modelo se integró al firmware del prototipo 2025 para detectar colisiones entre eslabones y contra el plano base, y bloquear los movimientos peligrosos.
+El grupo J5 (2025) diseñó e implementó un sistema de detección de autocolisiones basado en esferas delimitadoras @grupo_j5_2025. El modelo se integró al firmware del prototipo 2025 para detectar colisiones entre eslabones y contra el plano base, y para bloquear los movimientos peligrosos.
 
 == Adopción del mismo modelo
 
-Se evaluaron otras alternativas, como *cápsulas* o *AABB / OBB*. Sin embargo, se concluyó que las esferas delimitadoras son la mejor opción para nuestro prototipo por las siguientes razones:
+Se evaluaron otras alternativas, como cápsulas o cajas AABB / OBB. Sin embargo, se concluyó que las esferas delimitadoras son la mejor opción para nuestro prototipo, por estas razones:
 
 - *Ya está implementado:* El grupo J5 lo programó en C y lo integró al firmware del ESP32 @grupo_j5_2025.
 - *Costo computacional bajo:* La evaluación de colisión entre dos esferas se reduce a una sola operación de distancia euclidiana.
@@ -310,7 +310,7 @@ Las esferas van sobre la recta que une cada articulación con la siguiente o, en
 #pagebreak()
 == Matriz booleana de exclusión 5×5
 
-Sin optimización, verificar colisiones entre las 17 esferas requeriría $binom(17, 2) = 136$ evaluaciones de distancia en cada ciclo. La *Matriz de Colisiones* booleana filtra los pares de eslabones que no hace falta verificar y deja 52 distancias:
+Sin optimización, verificar colisiones entre las 17 esferas requeriría $binom(17, 2) = 136$ evaluaciones de distancia en cada ciclo. La matriz booleana de colisiones filtra los pares de eslabones que no hace falta verificar y deja 52 distancias:
 
 $
   M_"colisiones" = mat(
@@ -329,7 +329,7 @@ $M[i, j] = 1 arrow.r$ verifica colisión entre eslabón $i$ y eslabón $j$.
 - *Diagonal* ($i = j$): Un eslabón no colisiona consigo mismo.
 - *Adyacentes* ($|i - j| = 1$): Los eslabones consecutivos comparten una articulación física, y la última esfera de uno queda siempre a menos de $2 r_"esf"$ de la primera del siguiente, entre 1.1 y 1.5 cm. Se tocarían en cualquier pose, así que no se verifican. El choque del brazo con el antebrazo lo detecta el tope del codo (@sec-tope-codo).
 - *Codo y pinza* $(2, 4)$: La base de la mano mide 1.29 cm y deja la pinza junto al antebrazo. La última esfera del codo y la primera de la pinza quedan siempre a 2.77 cm, menos que $2 r_"esf" = 3$ cm, y por eso este par tampoco se verifica.
-- *Pares verificados* $(0, 2)$, $(0, 3)$, $(0, 4)$, $(1, 3)$ y $(1, 4)$: En 100~000 poses al azar dentro de los rangos del firmware, cada uno choca en miles de ellas, entre 7221 y 16~764.
+- *Pares verificados* $(0, 2)$, $(0, 3)$, $(0, 4)$, $(1, 3)$ y $(1, 4)$: En 100~000 poses al azar dentro de los rangos del firmware, cada uno choca en miles de ellas, entre 11~944 y 22~145.
 
 === Tope del codo <sec-tope-codo>
 
@@ -339,7 +339,7 @@ $ theta_2 < -139° $
 
 == Colisión contra el plano base
 
-Adicionalmente, las esferas de los eslabones 1 a 3 se verifican contra el plano del suelo ($Z = 0$):
+Además, las esferas de los eslabones 1 a 3 se verifican contra el plano del suelo ($Z = 0$):
 
 $ c_(i,j)^"glob" [z] <= r_"esf" quad forall i in {1, 2, 3}, quad forall j $
 
@@ -350,9 +350,9 @@ La base (eslabón 0) está apoyada sobre el suelo y no se verifica. La mano (esl
 
 La investigación establece que:
 
-+ El modelo de *cinemática directa* (FK) del año anterior es matemáticamente correcto y se adopta sin cambios en su lógica. Sus medidas se reemplazaron por las de las piezas del brazo, en la simulación y en `configuracion.c`.
-+ El modelo de *esferas delimitadoras* para colisiones fue implementado por el grupo J5 y es el más adecuado para las restricciones del ESP32. Se adopta con 17 esferas de 1.5 cm a lo largo de los eslabones, un tope para el codo y las esquinas de la mano contra el suelo, elegidos con pruebas sobre las piezas del brazo.
-+ *FABRIK* es el algoritmo óptimo para IK en nuestro contexto: sin matrices, convergencia rápida, implementación simple en C. Es la contribución técnica nueva del grupo J1.
++ El modelo de cinemática directa (FK) del año anterior es matemáticamente correcto y se adopta sin cambios en su lógica. Sus medidas se reemplazaron por las de las piezas del brazo, en la simulación y en `configuracion.c`.
++ El modelo de esferas delimitadoras para colisiones, que implementó el grupo J5, es el más adecuado para las restricciones del ESP32. Se adopta con 17 esferas de 1.5 cm a lo largo de los eslabones, un tope para el codo y las esquinas de la mano contra el suelo, elegidos con pruebas sobre las piezas del brazo.
++ FABRIK es el algoritmo óptimo para IK en nuestro contexto, porque no usa matrices, converge rápido y se implementa de forma simple en C. Es el aporte técnico nuevo del grupo J1.
 
 #pagebreak()
 #bibliography("referencias.bib", title: "Referencias", style: "ieee")

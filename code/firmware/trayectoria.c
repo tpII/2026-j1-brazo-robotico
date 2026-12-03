@@ -1,5 +1,6 @@
-/*
- * Movimiento seguro de una pose a otra.
+/**
+ * @file
+ * @brief Movimiento seguro de una pose a otra.
  *
  * El camino es la recta en ángulos del modelo, theta(s) = a + s*(b - a) con s de 0 a 1, así todas las
  * articulaciones arrancan y terminan juntas. La duración es la menor que cumple:
@@ -20,7 +21,6 @@
 #include <string.h> // Para memcpy
 
 void puntos_vigilados(const double pose[5], Vector3D puntos[22]) {
-    /* Los puntos del brazo cuya velocidad se limita: p1 a p5 y los 17 centros de las esferas. */
     Geometria g;
     cinematica_directa(pose, true, &g);
     int n = 0;
@@ -34,8 +34,14 @@ void puntos_vigilados(const double pose[5], Vector3D puntos[22]) {
     }
 }
 
+/**
+ * @brief Fracción del camino recorrida en el instante t.
+ *
+ * @param t Instante en segundos, de 0 a duracion.
+ * @param duracion Duración total en segundos.
+ * @return La fracción s, de 0 a 1.
+ */
 static double fraccion(double t, double duracion) {
-    /* Fracción del camino recorrida en el instante t. */
     double velocidad = 1.0 / (duracion - T_RAMPA);
     double aceleracion = velocidad / T_RAMPA;
     if (t < T_RAMPA) {
@@ -48,8 +54,16 @@ static double fraccion(double t, double duracion) {
     return 1.0 - 0.5 * aceleracion * (resto * resto);
 }
 
+/**
+ * @brief Los pasos de a a b, uno cada DT, con las rampas de fraccion.
+ *
+ * @param a La pose de partida.
+ * @param b La pose de llegada.
+ * @param cantidad Cuántos pasos tiene el movimiento.
+ * @return Los pasos, sin la pose de partida y con b al final, o NULL si no hay memoria; se liberan
+ *     con free.
+ */
 static Pose *generar_pasos(const double a[5], const double b[5], int cantidad) {
-    /* Los pasos de a a b, uno cada DT. */
     Pose *pasos = (Pose *)malloc(cantidad * sizeof(Pose));
     if (pasos == NULL) {
         return NULL;
@@ -65,8 +79,15 @@ static Pose *generar_pasos(const double a[5], const double b[5], int cantidad) {
     return pasos;
 }
 
+/**
+ * @brief Si ningún paso gira una articulación ni mueve un punto más de lo permitido en DT.
+ *
+ * @param a La pose de partida.
+ * @param pasos Las poses del camino, sin la de partida.
+ * @param n_pasos Cuántas son.
+ * @return true si todos los pasos respetan VEL_MAX_ARTICULACION y VEL_MAX_PUNTO.
+ */
 static bool respeta_limites(const double a[5], Pose *pasos, int n_pasos) {
-    /* Si ningún paso gira una articulación ni mueve un punto más de lo permitido en DT. */
     double max_angulo = VEL_MAX_ARTICULACION * DT + 1e-9;
     double max_punto = VEL_MAX_PUNTO * DT + 1e-9;
     double anterior[5];
@@ -92,7 +113,6 @@ static bool respeta_limites(const double a[5], Pose *pasos, int n_pasos) {
 }
 
 Trayectoria planificar(const double a[5], const double b[5]) {
-    /* Pasos de 20 ms de la pose a a la pose b, dentro de los límites de velocidad y con rampas. */
     Trayectoria trayectoria = {NULL, 0, 0.0};
     double giro_maximo = 0.0;
     for (int i = 0; i < 5; i++) {
@@ -150,7 +170,6 @@ Trayectoria planificar(const double a[5], const double b[5]) {
 }
 
 int primer_choque(Pose *pasos, int n_pasos) {
-    /* El primer paso que choca. */
     for (int i = 0; i < n_pasos; i++) {
         if (detectar_colisiones(pasos[i]).hay_choque) {
             return i;

@@ -1,11 +1,11 @@
 /**
  * @file El panel: conexión, mensaje del resultado y datos de la búsqueda.
  *
- * De la página del grupo J5 (2025) viene el cuadro de información con el estado y los ángulos.
+ * De la página del grupo J5 viene el cuadro de información con el estado y los ángulos.
  */
 
 /**
- * Los ángulos con un decimal, separados por comas.
+ * Los ángulos con decimales, separados por comas.
  *
  * @param {number[]} angulos - Ángulos del modelo en grados.
  * @returns {string}
@@ -14,14 +14,18 @@ function textoAngulos(angulos) {
   return angulos.map((a) => a.toFixed(1)).join(", ");
 }
 
-// Para abajo es implementado por el grupo J1.
-
 /** Mensaje cuando llega un objetivo mientras el brazo se mueve. */
 const OCUPADO = "El brazo se está moviendo: apretá Detener antes de mandar otro objetivo";
 
 /** Cuánto dura en pantalla el aviso de una acción (ms) antes de volver al mensaje del estado. */
 const DURACION_AVISO = 4000;
 
+/**
+ * El elemento de la página con ese id. Lo usan también los otros scripts de web/.
+ *
+ * @param {string} id
+ * @returns {HTMLElement}
+ */
 const $ = (id) => document.getElementById(id);
 
 let ultima = null; // la última telemetría
@@ -151,7 +155,7 @@ function mensajeDe(t) {
 }
 
 /**
- * Un número con los decimales pedidos, o una raya si no hay número.
+ * Un número con los decimales pedidos, o - si no hay número.
  *
  * @param {*} valor
  * @param {number} [decimales=2]

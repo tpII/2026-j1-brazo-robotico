@@ -1,4 +1,7 @@
-"""trayectoria.py: movimiento sincronizado con límites de velocidad y rampas."""
+"""trayectoria.py: movimiento sincronizado con límites de velocidad y rampas.
+
+Implementación J1.
+"""
 import unittest
 
 import numpy as np
@@ -14,10 +17,27 @@ PAR_QUE_CHOCA = ((-90.0, 40.0, -100.0, -90.0, 0.0), (-90.0, 40.0, -100.0, -90.0,
 
 
 def _choca(pose):
+    """Si una pose choca.
+
+    Args:
+        pose: los cinco ángulos del modelo, en grados.
+
+    Returns:
+        True si choca entre eslabones o contra la mesa.
+    """
     return colisiones.detectar_colisiones(pose).hay_choque
 
 
 def _pares_al_azar(n, semilla):
+    """Pares de poses al azar dentro de los rangos del firmware.
+
+    Args:
+        n: cuántos pares se generan.
+        semilla: la semilla del generador de números al azar.
+
+    Returns:
+        Un generador de tuplas (pose a, pose b).
+    """
     rng = np.random.default_rng(semilla)
     rangos = [servos.rango_modelo(i) for i in range(5)]
     for _ in range(n):
@@ -25,7 +45,16 @@ def _pares_al_azar(n, semilla):
 
 
 def _fraccion(a, b, pose):
-    """Qué fracción del camino recto de a a b recorrió una pose."""
+    """Qué fracción del camino recto de a a b recorrió una pose.
+
+    Args:
+        a: la pose de partida.
+        b: la pose de llegada.
+        pose: una pose del camino.
+
+    Returns:
+        La fracción, de 0 (en a) a 1 (en b).
+    """
     a, b, pose = np.array(a), np.array(b), np.array(pose)
     return float(np.dot(pose - a, b - a) / np.dot(b - a, b - a))
 
@@ -39,8 +68,8 @@ class TestTrayectoria(unittest.TestCase):
         self.assertNotEqual(t.pasos[0], HOME)
 
     def test_solo_la_pinza(self):
-        """90° a 60 °/s, más una rampa: 1.8 s en 90 pasos de 20 ms."""
-        b = HOME[:4] + (90.0,)
+        """180° a 120 °/s, más una rampa: 1.8 s en 90 pasos de 20 ms."""
+        b = HOME[:4] + (HOME[4] + 180.0,)
         t = trayectoria.planificar(HOME, b)
         self.assertAlmostEqual(t.duracion, 1.8, places=9)
         self.assertEqual(len(t.pasos), 90)
@@ -53,10 +82,10 @@ class TestTrayectoria(unittest.TestCase):
             articulacion = max(np.abs(np.subtract(q, p)).max() for p, q in zip(poses, poses[1:]))
             punto = max(np.linalg.norm(trayectoria.puntos_vigilados(q) - trayectoria.puntos_vigilados(p), axis=1).max()
                         for p, q in zip(poses, poses[1:]))
-            self.assertLessEqual(articulacion, 60 * 0.02 + 1e-9)
-            self.assertLessEqual(punto, 10 * 0.02 + 1e-9)
+            self.assertLessEqual(articulacion, 120 * 0.02 + 1e-9)
+            self.assertLessEqual(punto, 20 * 0.02 + 1e-9)
             if t.duracion >= 1.0:   # los cortos duran lo mínimo de las rampas (0.6 s)
-                self.assertGreaterEqual(max(articulacion / 1.2, punto / 0.2), 0.9)   # no es más lenta de lo necesario
+                self.assertGreaterEqual(max(articulacion / 2.4, punto / 0.4), 0.9)   # no es más lenta de lo necesario
 
     def test_rampas(self):
         """El movimiento arranca y frena de a poco durante 0.3 s."""

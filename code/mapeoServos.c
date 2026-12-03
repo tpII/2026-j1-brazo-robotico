@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @brief Calibración de un servo, mirando el monitor serie.
+ *
+ * El potenciómetro del pin 34 fija el pulso del servo del pin 4, y el monitor serie muestra el
+ * pulso y los grados que estima la tabla LUT. Con CALIB_SWEEP en true, en lugar del potenciómetro
+ * barre los pulsos de SERVO_MIN_US a SERVO_MAX_US y de vuelta, y los imprime como CSV para medir
+ * cada uno con un transportador. Es un programa aparte del firmware.
+ * Implementación J1.
+ */
 #include <ESP32Servo.h>
 
 // ================== Pines ==================
@@ -8,7 +18,7 @@ const int SERVO_PIN = 4;    // PWM servo
 
 // ================== Rango de pulsos ==================
 
-const int SERVO_MIN_US = 500;   // ajustá a tu servo real (p.ej. 600..2400)
+const int SERVO_MIN_US = 500;   
 
 const int SERVO_MAX_US = 2500;
 
@@ -16,7 +26,7 @@ const int SERVO_MAX_US = 2500;
 
 const float ALPHA = 0.25f;       // suavizado exponencial ADC
 
-const int   DEADZONE_US = 10;    // cambio mínimo de pulso (µs) para actualizar
+const int   DEADZONE_US = 10;    // cambio mínimo de pulso (us) para actualizar
 
 // ================== Config calibración ==================
 
@@ -24,7 +34,7 @@ const int   DEADZONE_US = 10;    // cambio mínimo de pulso (µs) para actualiza
 
 #define CALIB_SWEEP false
 
-const int SWEEP_STEP_US   = 20;   // paso de barrido en µs
+const int SWEEP_STEP_US   = 20;   // paso de barrido en us
 
 const int SWEEP_HOLD_MS   = 300;  // tiempo para que el servo se estabilice y puedas leer/medir
 
@@ -42,7 +52,7 @@ float deg;
 
 };
 
-// Ejemplo genérico (lineal aprox). EDITAR con tu curva real:
+// Ejemplo genérico.
 
 CalibPoint LUT[] = {
 
@@ -70,8 +80,12 @@ int   lastPulse   = -99999;
 
 // ================== Utilitarios ==================
 
-// Interpolación lineal por tramos sobre la LUT (us -> grados)
-
+/**
+ * @brief Los grados de un pulso según la LUT, con interpolación lineal por tramos.
+ *
+ * @param us El pulso en us.
+ * @return Los grados; fuera de la tabla, los del extremo.
+ */
 float angleFromPulseUS(int us) {
 
     if (us <= LUT[0].us)   return LUT[0].deg;
@@ -104,8 +118,7 @@ float angleFromPulseUS(int us) {
 
 }
 
-// Opcional: imprimir la LUT (para verificar)
-
+/** @brief Imprime la LUT, para verificarla. */
 void printLUT() {
 
     Serial.println("Tabla de calibracion (us -> deg):");
@@ -128,6 +141,7 @@ void printLUT() {
 
 // ================== Setup ==================
 
+/** @brief Prepara el ADC y el servo, e imprime la LUT. */
 void setup() {
 
     Serial.begin(115200);
@@ -160,6 +174,7 @@ void setup() {
 
 // ================== Loop ==================
 
+/** @brief Barre los pulsos (con CALIB_SWEEP) o sigue al potenciómetro, e imprime el pulso y los grados. */
 void loop() {
 
     #if CALIB_SWEEP
@@ -210,7 +225,7 @@ void loop() {
 
     filteredAdc = ALPHA * raw + (1.0f - ALPHA) * filteredAdc;
 
-    // Mapear ADC -> µs
+    // Mapear ADC -> us
 
     int pulseWidth = map((int)filteredAdc, 0, 4095, SERVO_MIN_US, SERVO_MAX_US);
 

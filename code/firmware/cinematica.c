@@ -1,5 +1,6 @@
-/*
- * Cinemática directa del brazo: puntos, marcos y esferas para cinco ángulos del modelo.
+/**
+ * @file
+ * @brief Cinemática directa del brazo: puntos, marcos y esferas para cinco ángulos del modelo.
  *
  * Archivo de 2025 (grupo J5, code/C/main/cinematica.c). En la simulación es cinematica.py.
  */
@@ -10,7 +11,6 @@
 
 
 double np_linalg_norm(const double *a, const double *b) {
-    /* Distancia entre dos puntos 3D, como np.linalg.norm(a - b). */
     // Asume vectores 3D (índices 0, 1, 2)
     double dx = a[0] - b[0];
     double dy = a[1] - b[1];
@@ -22,7 +22,6 @@ double np_linalg_norm(const double *a, const double *b) {
 // Para abajo es implementado por el grupo J1.
 
 void cinematica_directa(const double angulos[5], bool con_esferas, Geometria *g) {
-    /* Puntos, marcos y esferas del brazo para cinco ángulos del modelo. */
 
     // Para cada eslabón i: M = M_acum * (Rfix_i * Rz(theta_i)) y después M_acum = M * T(SALTO_i).
     // Rfix son las rotaciones fijas de montaje de J5 (ROTACIONES_FIJAS en configuracion.py). Se

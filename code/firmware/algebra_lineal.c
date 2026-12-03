@@ -1,7 +1,8 @@
-/*
- * Rotaciones y traslaciones 4x4 en coordenadas homogéneas.
+/**
+ * @file
+ * @brief Rotaciones y traslaciones 4x4 en coordenadas homogéneas.
  *
- * Archivo de 2025 (grupo J5, code/C/main/algebra_lineal.c). En la simulación es algebra_lineal.py.
+ * Archivo de 2025 grupo j5.
  */
 #include "algebra_lineal.h"
 #include "numpy.h"
@@ -11,7 +12,6 @@
 // --- Funciones de Álgebra Lineal ---
 
 void matriz_rotacion_x(Matrix4x4 R, double angulo_grados) {
-    /* Rotación 4x4 alrededor del eje X. */
     double angulo_rad = math_radians(angulo_grados);
     double c = np_cos(angulo_rad);
     double s = np_sin(angulo_rad);
@@ -23,7 +23,6 @@ void matriz_rotacion_x(Matrix4x4 R, double angulo_grados) {
 }
 
 void matriz_rotacion_y(Matrix4x4 R, double angulo_grados) {
-    /* Rotación 4x4 alrededor del eje Y. */
     double angulo_rad = math_radians(angulo_grados);
     double c = np_cos(angulo_rad);
     double s = np_sin(angulo_rad);
@@ -35,7 +34,6 @@ void matriz_rotacion_y(Matrix4x4 R, double angulo_grados) {
 }
 
 void matriz_rotacion_z(Matrix4x4 R, double angulo_grados) {
-    /* Rotación 4x4 alrededor del eje Z. */
     double angulo_rad = math_radians(angulo_grados);
     double c = np_cos(angulo_rad);
     double s = np_sin(angulo_rad);
@@ -47,7 +45,6 @@ void matriz_rotacion_z(Matrix4x4 R, double angulo_grados) {
 }
 
 void matriz_traslacion(Matrix4x4 T, double tx, double ty, double tz) {
-    /* Genera la matriz de traslación 4x4. */
     
     // T = np.identity(4)
     np_identity(T, 4);
@@ -58,7 +55,6 @@ void matriz_traslacion(Matrix4x4 T, double tx, double ty, double tz) {
 }
 
 void aplicar_transformada(Vector3D resultado, const Matrix4x4 matriz_transformada, const Vector3D coordenada_local) {
-    /* Aplica la matriz de transformación a una coordenada 3D local. */
     
     // Convertir a coordenadas homogéneas [x, y, z, 1]
     Vector4D p_local_homogeneo;

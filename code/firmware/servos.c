@@ -1,5 +1,6 @@
-/*
- * Pulsos, grados del servo y grados del modelo, con las tablas de configuracion.c.
+/**
+ * @file
+ * @brief Pulsos, grados del servo y grados del modelo, con las tablas de configuracion.c.
  *
  * En la simulación es servos.py. Implementación J1.
  */
@@ -8,7 +9,6 @@
 #include <math.h>
 
 double pulso_a_servo(int i, int us) {
-  /* Grados del servo i para un pulso. */
   const PuntoCalibracion *lut = LUT_POR_SERVO[i];
   int n = sizeof(LUT_POR_SERVO[i]) / sizeof(LUT_POR_SERVO[i][0]);
   if (us <= lut[0].us) {
@@ -29,7 +29,6 @@ double pulso_a_servo(int i, int us) {
 }
 
 double servo_a_pulso(int i, double s) {
-  /* Pulso que da s grados en el servo i. */
   const PuntoCalibracion *lut = LUT_POR_SERVO[i];
   int n = sizeof(LUT_POR_SERVO[i]) / sizeof(LUT_POR_SERVO[i][0]);
   double minimo = lut[0].grados, maximo = lut[0].grados;
@@ -49,18 +48,14 @@ double servo_a_pulso(int i, double s) {
 }
 
 double servo_a_modelo(int i, double s) {
-  /* Grados del modelo a partir de grados del servo: theta = signo * s + desvío.
-   */
   return SIGNO_MODELO[i] * s + DESVIO_MODELO[i];
 }
 
 double modelo_a_servo(int i, double theta) {
-  /* Grados del servo a partir de grados del modelo, la inversa de servo_a_modelo. */
   return (theta - DESVIO_MODELO[i]) * SIGNO_MODELO[i];
 }
 
 void rango_servo(int i, double rango[2]) {
-  /* Rango del servo i en grados del servo, con los pulsos que permite configuracion.c. */
   double a = pulso_a_servo(i, SERVO_MIN_US[i]);
   double b = pulso_a_servo(i, SERVO_MAX_US[i]);
   rango[0] = fmin(a, b);
@@ -68,7 +63,6 @@ void rango_servo(int i, double rango[2]) {
 }
 
 void rango_modelo(int i, double rango[2]) {
-  /* Rango del servo i en grados del modelo. */
   double servo[2];
   rango_servo(i, servo);
   double a = servo_a_modelo(i, servo[0]);
@@ -78,7 +72,6 @@ void rango_modelo(int i, double rango[2]) {
 }
 
 void home_modelo(double pose[5]) {
-  /* La pose del home del firmware (ir_a_home() de firmware.ino) en grados del modelo. */
   for (int i = 0; i < 5; i++) {
     int us = SERVO_HOME_US[i];
     if (us < SERVO_MIN_US[i]) {
@@ -92,7 +85,6 @@ void home_modelo(double pose[5]) {
 }
 
 void pulsos_de(const double pose[5], int pulsos[5]) {
-  /* Los cinco pulsos enteros para una pose del modelo. */
   for (int i = 0; i < 5; i++) {
     int us = (int)floor(servo_a_pulso(i, modelo_a_servo(i, pose[i])) + 0.5);
     if (us < SERVO_MIN_US[i]) {

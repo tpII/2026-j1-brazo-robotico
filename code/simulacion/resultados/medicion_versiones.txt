@@ -1,8 +1,8 @@
 Tabla 7: objetivos resueltos sobre 2000 alcanzables (semilla 12345)
   variante: desde la pose cero | desde una pose al azar (iteraciones promedio de las resueltas, ms por objetivo)
-  v1        (plano sin límites y chequeo al final): 757 (37.85 %), 4.30 it., 0.081 ms | 1410 (70.50 %), 2.81 it., 0.077 ms
-  v1+espejo (v1 + espejo del codo una sola vez, al final): 1951 (97.55 %), 3.08 it., 0.091 ms | 1902 (95.10 %), 2.71 it., 0.085 ms
-  v2        (límites en cada paso, sin regla del codo): 848 (42.40 %), 4.72 it., 0.131 ms | 1487 (74.35 %), 2.97 it., 0.110 ms
-  v3        (límites en cada paso y regla del codo): 1980 (99.00 %), 3.08 it., 0.095 ms | 1975 (98.75 %), 2.63 it., 0.087 ms
+  v1        (plano sin límites y chequeo al final): 920 (46.00 %), 4.30 it., 0.110 ms | 1429 (71.45 %), 3.04 it., 0.111 ms
+  v1+espejo (v1 + espejo del codo una sola vez, al final): 1947 (97.35 %), 3.23 it., 0.127 ms | 1895 (94.75 %), 2.92 it., 0.121 ms
+  v2        (límites en cada paso, sin regla del codo): 980 (49.00 %), 4.57 it., 0.185 ms | 1508 (75.40 %), 3.23 it., 0.157 ms
+  v3        (límites en cada paso y regla del codo): 1975 (98.75 %), 3.25 it., 0.131 ms | 1972 (98.60 %), 2.83 it., 0.125 ms
 
-Tabla 10: v3 con 3.1 iteraciones en promedio y 0.10 ms por objetivo en esta máquina
+Tabla 10: v3 con 3.2 iteraciones en promedio y 0.13 ms por objetivo en esta máquina

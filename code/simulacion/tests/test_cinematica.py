@@ -1,4 +1,7 @@
-"""cinematica.py: misma cadena que cinematica_directa (cinematica.c)."""
+"""cinematica.py: misma cadena que cinematica_directa (cinematica.c).
+
+Implementación J1.
+"""
 import unittest
 
 import numpy as np

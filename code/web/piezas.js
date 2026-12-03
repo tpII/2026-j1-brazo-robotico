@@ -1,16 +1,6 @@
 /**
  * @file Las piezas impresas del brazo, sacadas de sus STL: para cada una, las posiciones de los
  * vértices (mm, en el marco del STL) y los índices de los triángulos, de a tres.
- *
- * - Foot: el soporte en X, con la caja del servo de la base.
- * - Swing: la base redonda con la cuna de un servo acostado. Va sin la cola para el resorte, que
- *   el brazo armado no tiene.
- * - Arm: el brazo, con la horquilla del hombro y la caja del servo del codo.
- * - ArmFront: la horquilla con la caja de un servo; es el antebrazo y también la mano en forma
- *   de pala.
- *
- * Es un archivo generado: si cambia una pieza, se vuelve a generar desde su STL.
- * Implementación J1.
  */
 const PIEZAS = {
   Foot: {

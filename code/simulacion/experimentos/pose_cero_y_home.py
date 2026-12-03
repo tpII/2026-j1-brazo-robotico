@@ -1,4 +1,7 @@
-"""La pose cero, el home y los rangos de cada servo."""
+"""La pose cero, el home y los rangos de cada servo.
+
+Implementación J1.
+"""
 import numpy as np
 
 import cinematica

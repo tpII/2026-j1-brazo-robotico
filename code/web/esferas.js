@@ -1,7 +1,7 @@
 /**
  * @file Las esferas de colisión de cada eslabón.
  *
- * De la página del grupo J5 (2025) vienen los colores de los eslabones, el rojo de las esferas que
+ * De la página del grupo J5 vienen los colores de los eslabones, el rojo de las esferas que
  * chocan y la forma de reconocerlas por sus coordenadas (`colliding_centers`). Las esferas se
  * dibujan con poca opacidad encima del brazo 3D y se pueden ocultar, salvo las que chocan.
  */
@@ -30,7 +30,7 @@ function chocanPorCoordenadas(dibujo) {
   return chocan;
 }
 
-// Para abajo es implementado por el grupo J1.
+// A partir de aca es implementado por el grupo J1.
 
 /** Opacidad de las esferas que chocan: casi opacas, para que se vean a través del brazo. */
 const OPACIDAD_CHOQUE = 0.9;
@@ -40,7 +40,7 @@ const GEOMETRIA_ESFERA = new THREE.SphereGeometry(1, 24, 16);
 
 /**
  * Las esferas que chocan, con los índices que manda la simulación (`esferas_en_choque`).
- * Si no vienen, como con el firmware de 2025, se reconocen por sus coordenadas.
+ * Si no vienen, se reconocen por sus coordenadas.
  *
  * @param {object} dibujo - Una pose de la telemetría.
  * @returns {Set<string>} Claves `"eslabón,esfera"`.
