@@ -50,6 +50,15 @@ char telemetria_json[16384];
 /** @brief Cuándo se dio el último paso del movimiento (ms). */
 unsigned long ultimo_paso = 0;
 
+/** @brief Cuándo llegó el objetivo que hizo arrancar el brazo (us, métrica 2). */
+unsigned long llegada_objetivo = 0;
+
+/** @brief Si el brazo arrancó por un objetivo y todavía no dio el primer paso (métrica 2). */
+bool esperando_primer_paso = false;
+
+/** @brief Cuándo terminó el último paso del movimiento (us, métrica 3). */
+unsigned long fin_ultimo_paso = 0;
+
 /**
  * @brief Manda un JSON con Access-Control-Allow-Origin, como hacía J5 en /data.
  *
@@ -105,10 +114,15 @@ void manejar_data() {
     return;
   }
   responder_json(200, telemetria_json);
+  // Métrica 3: cuánto hace que se calculó la pose que se acaba de mandar.
+  if (strcmp(centralizador.estado, "moviendo") == 0) {
+    Serial.printf("Metrica 3: la pose de /data es de hace %.3f ms\n", (micros() - fin_ultimo_paso) / 1000.0);
+  }
 }
 
 /** @brief POST /set con x, y y z (400 si faltan o no son válidos). */
 void manejar_set() {
+  unsigned long llegada = micros();
   if (!server.hasArg("x") || !server.hasArg("y") || !server.hasArg("z")) {
     responder_error("Faltan los campos x, y o z.");
     return;
@@ -120,22 +134,29 @@ void manejar_set() {
     return;
   }
   char respuesta[512];
+  bool estaba_moviendo = strcmp(centralizador.estado, "moviendo") == 0;
   const char *error =
       pedir_objetivo(&centralizador, x, y, z, respuesta, sizeof(respuesta));
+  unsigned long calculo = micros() - llegada;
   if (error != NULL) {
     responder_error(error);
     return;
   }
-  Serial.printf("Objetivo (%.2f, %.2f, %.2f): %s\n", x, y, z, respuesta);
+  // Métricas 1 y 5: el tiempo de cálculo (si el resultado es colision, es el tiempo de bloqueo).
+  Serial.printf("Objetivo (%.2f, %.2f, %.2f): %s, calculo %.3f ms\n", x, y, z, respuesta, calculo / 1000.0);
   responder_json(200, respuesta);
+  // Métrica 2: si el brazo arrancó, se mide hasta el primer paso en loop().
+  if (!estaba_moviendo && strcmp(centralizador.estado, "moviendo") == 0) {
+    llegada_objetivo = llegada;
+    esperando_primer_paso = true;
+  }
 }
 
 /** @brief POST /detener: frena el brazo. */
 void manejar_detener() {
   detener(&centralizador);
   char respuesta[64];
-  snprintf(respuesta, sizeof(respuesta), "{\"estado\": \"%s\"}",
-           centralizador.estado);
+  snprintf(respuesta, sizeof(respuesta), "{\"estado\": \"%s\"}", centralizador.estado);
   responder_json(200, respuesta);
 }
 
@@ -244,5 +265,11 @@ void loop() {
     avanzar(&centralizador);
     mover_servos();
     ultimo_paso = ahora;
+    fin_ultimo_paso = micros();
+    // Métrica 2: desde que llegó el objetivo hasta el primer paso del movimiento.
+    if (esperando_primer_paso) {
+      Serial.printf("Metrica 2: reaccion en %.3f ms\n", (fin_ultimo_paso - llegada_objetivo) / 1000.0);
+      esperando_primer_paso = false;
+    }
   }
 }
