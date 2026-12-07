@@ -45,7 +45,7 @@ function pedirDatosCada(ms, alLlegar, alCambiarConexion) {
 // A partir de aca es implementado por J1.
 
 /** La dirección del ESP32: la IP que muestra el monitor serie cuando arranca la placa. */
-const ESP32 = "http://192.168.0.20";
+const ESP32 = "http://192.168.0.19";
 
 /**
  * A quién le pide la página: a `?servidor=http://IP` si la dirección lo tiene y, si no, al ESP32.

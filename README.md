@@ -9,7 +9,7 @@ Continuación del desarrollo de un brazo robótico de 5 grados de libertad contr
 | Integrantes |
 |---|
 | Armando Ezequiel Tarifa |
-| Emma Guitarra Woida |
+| Emma Guitera Woida |
 | Ana Justina Terruzzi |
 
 Docente responsable: Julián Delekta.

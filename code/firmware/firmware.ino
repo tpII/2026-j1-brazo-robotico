@@ -4,8 +4,8 @@
 #include <WiFi.h>
 
 // --- CONFIGURACIÓN DE RED ---
-const char *ssid = "Ingrese el nombre de su red";
-const char *password = "Contraseña de su red";
+const char *ssid = "Ingrese el nombre de su Red";
+const char *password = "Ingrese la contraseña de su Red";
 
 // Objeto del Servidor en el puerto 80
 WebServer server(80);
